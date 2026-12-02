@@ -28,7 +28,8 @@
 ├── templates/
 │   └── project-onboarding-prompts.md                      # 三大情境專案導入通用提示詞手冊 (含 XXXX 填空範本)
 ├── rules/
-│   └── engineering-governance.md                          # 全域工程治理規則 (trigger: always_on)
+│   ├── engineering-governance.md                          # 全域工程治理規則 (trigger: always_on)
+│   └── 30-ui-auto-router.md                               # UI 自動感應與分流規則 (trigger: always_on)
 └── skills/
     ├── engineering-review-orchestrator/                   # A. 主控調度技能
     │   ├── SKILL.md
@@ -70,15 +71,19 @@
     │   └── scripts/
     │       ├── collect-weekly-snapshot.ps1
     │       └── collect-weekly-snapshot.sh
-    └── release-packaging-and-changelog/                   # I. 版本發布、燒錄與執行檔追溯暨日誌生成技能
+    ├── release-packaging-and-changelog/                   # I. 版本發布、燒錄與執行檔追溯暨日誌生成技能
+    │   ├── SKILL.md
+    │   ├── resources/
+    │   │   ├── release-checklist.md
+    │   │   ├── release-notes-template.md
+    │   │   └── release-manifest-example.json
+    │   └── scripts/
+    │       ├── create-release-bundle.ps1
+    │       └── create-release-bundle.sh
+    └── auto-ui-architect/                                 # J. 自動化專業 UI 評估、設計與對齊技能
         ├── SKILL.md
-        ├── resources/
-        │   ├── release-checklist.md
-        │   ├── release-notes-template.md
-        │   └── release-manifest-example.json
-        └── scripts/
-            ├── create-release-bundle.ps1
-            └── create-release-bundle.sh
+        └── references/
+            └── design-matrix.md
 ```
 
 ---
@@ -88,12 +93,13 @@
 本套件採 **「全域長駐紅線 → 主控調度 → 領域／治理技能 → 專案在地驗證槓桿」** 分層運作，完整架構圖、各技能詳細觸發條件與實戰路線請見 [`docs/Architecture_and_Workflow.md`](docs/Architecture_and_Workflow.md)：
 
 ```text
-[rules/engineering-governance.md (Always-On) + 專案 GEMINI.md]
+[rules/engineering-governance.md + rules/30-ui-auto-router.md (Always-On) + 專案 GEMINI.md]
         │
         ▼
 [engineering-review-orchestrator] ──► 自動判定 MODE: TRACE_ONLY -> PLAN_ONLY -> IMPLEMENT -> VERIFY_ONLY
         │
         ├── 依技術棧調度領域審查：software-architecture-review / rtl-hardware-review / protocol-stack-contract-review
+        ├── UI 美學與設計對齊　：auto-ui-architect（由 30-ui-auto-router.md 自然語言感應分流；非視覺任務休眠）
         ├── 實測仿照與防漂移　：observed-baseline-and-ssot-sync（先 100% 原樣仿照；可疑退回 PLAN_ONLY；Tier 1>2>3 回溯同步）
         ├── 版本與最小變更安全：change-safety-and-verification（Git-only 回滾、Unslop、Change_Log Append-Only）
         ├── 專案驗證槓桿建置　：verification-harness-builder
@@ -209,3 +215,15 @@
    - 大型二進位交付包輸出至已 `.gitignore` 排除的 `releases/<Project>_<Version>/`（不汙染 Git 歷史），同時自動產出 `SHA256SUMS.txt`、`release-manifest.json` 與自上次 Tag 以來提交軌跡之 `Release_Notes_DRAFT.md`。
 3. **正式 Release Notes、Append-Only `Change_Log.md` 與 Annotated Tag**：
    - 依 [`skills/release-packaging-and-changelog/resources/release-notes-template.md`](skills/release-packaging-and-changelog/resources/release-notes-template.md) 產出存於目標專案 `<ProjectRoot>/docs/releases/<Version>_Release_Notes.md` 的更新說明與 5 分鐘回滾 SOP，同步以 **APPEND ONLY** 追加 `Change_Log.md` 並建立 `git tag -a <Version>`（搭配 GitHub CLI 時可由使用者或授權流程上傳至 GitHub Releases）。
+
+---
+
+## 九、 自動化專業 UI 設計與對齊（`auto-ui-architect`）
+
+透過 [`rules/30-ui-auto-router.md`](rules/30-ui-auto-router.md) 與 [`skills/auto-ui-architect/SKILL.md`](skills/auto-ui-architect/SKILL.md)（含 [`skills/auto-ui-architect/references/design-matrix.md`](skills/auto-ui-architect/references/design-matrix.md)），使用者無需手動輸入技能名稱，僅以日常自然語言即可依情境自動介入並嚴格鎖定既有業務邏輯與 API 綁定：
+
+1. **局部微調（Fast-Track）**：只要求調整單一字級、顏色或間距等局部樣式時，對齊 `DESIGN.md` / Design Tokens 直接修改完修，不輸出冗長評分報告。
+2. **既有介面升級（模式 A）**：提及畫面不好看、雜亂、跑版、想去 AI 味或變專業時，先依 5 大維度執行 **100 分制量化診斷**，於邏輯凍結護欄下修正並複評至 **85 分以上**（單維度不低於 15 分）。
+3. **既有專案新功能擴充（模式 B）**：新增頁面、面板、卡片或彈窗時，強制讀取並繼承專案根目錄 `DESIGN.md` 與既有 Tokens（若無則先反推抽離基準），確保新舊介面風格 100% 一致並回寫新共用元件規範。
+4. **全新專案自動定調（模式 C）**：依功能說明與 `README.md` 自動匹配專業設計原型（精密硬體觸控風 / 高密度技術儀表風 / 現代極簡商務風 / 編輯排版極簡風），產出 `DESIGN.md` 與核心畫面。
+5. **非視覺任務自動休眠**：純後端 API、資料庫、韌體、演算法或 CLI 任務完全不觸發，亦不在非前端專案建立 `DESIGN.md`。

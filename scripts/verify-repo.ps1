@@ -74,13 +74,41 @@ function Get-FrontmatterBlock {
     }
     if ($endIdx -lt 1) { return $null }
     $map = @{}
+    $currentKey = $null
+    $blockMode = $false
+    $blockLines = New-Object System.Collections.Generic.List[string]
     for ($j = 1; $j -lt $endIdx; $j++) {
         $line = $Lines[$j]
-        if ($line -match '^\s*([A-Za-z0-9_-]+)\s*:\s*(.*)$') {
-            $key = $Matches[1].Trim()
-            $val = $Matches[2].Trim().Trim('"').Trim("'")
-            $map[$key] = $val
+        if ($blockMode) {
+            if ($line -match '^([A-Za-z0-9_-]+)\s*:\s*(.*)$' -and $line -notmatch '^\s') {
+                $map[$currentKey] = ($blockLines -join ' ').Trim()
+                $blockMode = $false
+                # fall through to parse this line as a new top-level key
+            }
+            elseif ($line -match '^\s+(.*)$') {
+                [void]$blockLines.Add($Matches[1].Trim())
+                continue
+            }
+            elseif ([string]::IsNullOrWhiteSpace($line)) {
+                [void]$blockLines.Add('')
+                continue
+            }
         }
+        if (-not $blockMode -and $line -match '^([A-Za-z0-9_-]+)\s*:\s*(.*)$') {
+            $currentKey = $Matches[1].Trim()
+            $val = $Matches[2].Trim()
+            if ($val -match '^[>|][+-]?$') {
+                $blockMode = $true
+                $blockLines.Clear()
+                $map[$currentKey] = ''
+            }
+            else {
+                $map[$currentKey] = $val.Trim('"').Trim("'")
+            }
+        }
+    }
+    if ($blockMode -and $null -ne $currentKey) {
+        $map[$currentKey] = ($blockLines -join ' ').Trim()
     }
     return $map
 }
@@ -230,7 +258,7 @@ $geminiPath = Join-Path $RepoRoot 'GEMINI.md'
 $readmePath = Join-Path $RepoRoot 'README.md'
 $linkErrors = @()
 $checkedLinks = 0
-$pattern = '`((?:\.\./|resources/|scripts/|rules/|templates/|skills/)[^`\s]+)`'
+$pattern = '`((?:\.\./|resources/|references/|scripts/|rules/|templates/|skills/)[^`\s]+)`'
 $filesToScan = @()
 foreach ($sd in ($skillDirs + $localSkillDirs)) {
     $skillMd = Join-Path $sd.FullName 'SKILL.md'
@@ -253,13 +281,13 @@ foreach ($f in $filesToScan) {
         foreach ($m in $rxMatches) {
             $rel = $m.Groups[1].Value.TrimEnd('/', '.', ',', ';', ':')
             # Skip template placeholders or wildcard globs
-            if ($rel -match '[\*<>]' -or $rel -match 'XXXX' -or $rel -match '\.\.\.' -or $rel -eq 'skills' -or $rel -eq 'rules' -or $rel -eq 'templates' -or $rel -eq 'scripts' -or $rel -eq 'resources') {
+            if ($rel -match '[\*<>]' -or $rel -match 'XXXX' -or $rel -match '\.\.\.' -or $rel -eq 'skills' -or $rel -eq 'rules' -or $rel -eq 'templates' -or $rel -eq 'scripts' -or $rel -eq 'resources' -or $rel -eq 'references') {
                 continue
             }
             if ($rel.StartsWith('../')) {
                 $baseDir = $f.DirectoryName
             }
-            elseif ($rel.StartsWith('resources/')) {
+            elseif ($rel.StartsWith('resources/') -or $rel.StartsWith('references/')) {
                 if ($isGeminiRoot -and $null -ne $rowSkillDir) {
                     $baseDir = $rowSkillDir
                 }
@@ -323,6 +351,15 @@ foreach ($sd in $skillDirs) {
     }
     if ($readmeText -notmatch [regex]::Escape($sd.Name)) {
         $indexErrors += "README.md missing skill '$($sd.Name)'"
+    }
+}
+foreach ($rf in $ruleFiles) {
+    $rEsc = [regex]::Escape($rf.Name)
+    if ($geminiText -notmatch $rEsc) {
+        $indexErrors += "GEMINI.md missing rule '$($rf.Name)'"
+    }
+    if ($readmeText -notmatch $rEsc) {
+        $indexErrors += "README.md missing rule '$($rf.Name)'"
     }
 }
 foreach ($assetName in @('verify-repo.ps1', 'sync-config.ps1', 'sync-config.sh')) {

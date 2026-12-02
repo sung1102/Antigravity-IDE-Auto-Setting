@@ -11,6 +11,7 @@ description: 主控工程審核技能。當使用者以自然語言描述錯誤�
 1. **先讀真實證據**：先讀取專案內的規則與指示文件（`AGENTS.md`、`GEMINI.md`、既有 `Rules/Skills`、`README.md`、設計規格書、`Change_Log.md`、`VerificationCoverageMatrix.md`）與組態檔（`*.sln`、`*.csproj`、`CMakeLists.txt`、`Makefile`、`package.json`、`pyproject.toml`、`*.v`、`*.sv`、`*.vhd`、`*.xdc`、`*.sdc`），**不得只憑資料夾名稱猜測技術架構**。
 2. **識別專案類別並調用對應技能**：
    - **一般軟體 / 桌面 UI (WPF/MVVM/C#) / 後端 API / 資料處理** → 調用 `software-architecture-review`
+   - **網頁 / PWA / 桌面 / App 前端視覺美化、排版留白、配色與跨頁風格對齊（含自然語言自動分流）** → 調用 `auto-ui-architect`（由 `rules/30-ui-auto-router.md` 自動感應觸發；若混合商業邏輯開發，邏輯與資料流先交 `software-architecture-review`，視覺層與 `DESIGN.md`/Tokens 交 `../auto-ui-architect/SKILL.md`，嚴禁改動既有事件與 API 綁定）。
    - **RTL / FPGA / ASIC (Verilog/SystemVerilog/VHDL/SDC/Testbench)** → 調用 `rtl-hardware-review`
    - **韌體 / 驅動 / 通訊協定 (TL/AL/HAL, USB/PCIe/UART/I2C/SPI/Ethernet, Register Map)** → 調用 `protocol-stack-contract-review`
    - **軟硬體共同系統 / 混合型專案** → 同時調用上述相關技能進行跨層交集審查。

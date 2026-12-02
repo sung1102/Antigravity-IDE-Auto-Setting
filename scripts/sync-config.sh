@@ -126,7 +126,7 @@ echo "[INFO] Untracked personal skills, rules, mcp_config.json, plugins, and pro
 
 if command -v pwsh >/dev/null 2>&1 && [ -f "$TARGET_DIR/scripts/verify-repo.ps1" ]; then
   pwsh -File "$TARGET_DIR/scripts/verify-repo.ps1" -RepoRoot "$TARGET_DIR" -TrackedOnly
-elif [ ! -f "$TARGET_DIR/rules/engineering-governance.md" ] || [ ! -d "$TARGET_DIR/skills/engineering-review-orchestrator" ]; then
-  echo "[ERROR] Expected core governance files missing after sync!" >&2
+elif [ ! -f "$TARGET_DIR/rules/engineering-governance.md" ] || [ ! -f "$TARGET_DIR/rules/30-ui-auto-router.md" ] || [ ! -d "$TARGET_DIR/skills/engineering-review-orchestrator" ] || [ ! -f "$TARGET_DIR/skills/auto-ui-architect/SKILL.md" ] || [ ! -f "$TARGET_DIR/skills/auto-ui-architect/references/design-matrix.md" ]; then
+  echo "[ERROR] Expected core governance or UI skill files missing after sync!" >&2
   exit 1
 fi

@@ -16,7 +16,7 @@
 
 | 目錄 / 模組 | 角色與職責 | 關鍵檔案 | 觸發方式 / 指令 |
 |---|---|---|---|
-| `rules/` | 全域長駐工程治理規範 | `rules/engineering-governance.md` | `trigger: always_on`（每次對話自動生效） |
+| `rules/` | 全域長駐工程治理與 UI 自動分流規範 | `rules/engineering-governance.md`, `rules/30-ui-auto-router.md` | `trigger: always_on`（工程紅線常駐生效；非 UI 任務由 `30-ui-auto-router.md` 自動休眠） |
 | `skills/engineering-review-orchestrator/` | 主控審查與調度中樞 | `SKILL.md`, `resources/trace-report-template.md`, `resources/change-plan-template.md` | `/engineering-review-orchestrator` 或自然語言症狀描述 |
 | `skills/software-architecture-review/` | 軟體、API、WPF/MVVM、非同步架構審核 | `SKILL.md`, `resources/software-checklist.md` | `/software-architecture-review` 或軟體 Bug/例外關鍵字 |
 | `skills/rtl-hardware-review/` | Verilog/VHDL、FPGA、CDC 跨時脈、握手時序審核 | `SKILL.md`, `resources/rtl-checklist.md` | `/rtl-hardware-review` 或硬體/RTL/CDC 關鍵字 |
@@ -26,8 +26,9 @@
 | `skills/verification-harness-builder/` | 專案驗證槓桿（Verification Lever）、Feature Map 與錯誤硬化 | `SKILL.md`, `resources/feature-map-template.md`, `resources/verify-skill-template.md`, `resources/guardrail-snippets.md` | 建置專案自動驗證入口、Feature Map 或重複錯誤硬化時調用 |
 | `skills/weekly-project-review-and-roadmap/` | 每週專案進度盤點、優化排查與下週規劃 | `SKILL.md`, `resources/weekly-review-template.md`, `resources/automation-prompt-guide.md`, `scripts/collect-weekly-snapshot.ps1`, `scripts/collect-weekly-snapshot.sh` | 詢問本週進度、專案健檢、優化建議或設定 `/automation` 週報時調用 |
 | `skills/release-packaging-and-changelog/` | 版本發布門檻、SW↔FW↔RTL 相容追溯、SHA256 打包與 Release Notes/Tag | `SKILL.md`, `resources/release-checklist.md`, `resources/release-notes-template.md`, `resources/release-manifest-example.json`, `scripts/create-release-bundle.ps1`, `scripts/create-release-bundle.sh` | 發布軟體執行檔或 RTL/FPGA 燒錄檔、整理更新功能或建立 Git Tag 時調用 |
+| `skills/auto-ui-architect/` | 自動化專業 UI 評估、設計原型匹配與 `DESIGN.md` 一致性對齊 | `SKILL.md`, `references/design-matrix.md` | 由 `30-ui-auto-router.md` 依自然語言自動喚醒分流（Fast-Track / 模式 A / B / C）或 `/auto-ui-architect` |
 | `scripts/` | 本倉庫同步安裝與靜態校驗槓桿 | `scripts/sync-config.ps1`, `scripts/sync-config.sh`, `scripts/verify-repo.ps1` | 跨機掛載/V1→V2 升級執行 `sync-config`；改規則後執行 `powershell -ExecutionPolicy Bypass -File .\scripts\verify-repo.ps1` |
-| `docs/` | 本倉庫行為地圖與技能架構流程詳解 | `docs/Feature_Map.md`, `docs/Architecture_and_Workflow.md` | 查閱本倉庫 `F-01`~`F-09` 驗證對照、整體架構圖與使用流程 |
+| `docs/` | 本倉庫行為地圖與技能架構流程詳解 | `docs/Feature_Map.md`, `docs/Architecture_and_Workflow.md` | 查閱本倉庫 `F-01`~`F-10` 驗證對照、整體架構圖與使用流程 |
 | `.agents/skills/` | 本倉庫專屬自我驗證技能（Dogfooding） | `.agents/skills/verify-antigravity-ide-auto-setting/SKILL.md` | 本倉庫執行自我驗收與負向測試時調用 |
 | `.githooks/` | Git 提交前自動攔截門檻 | `.githooks/pre-commit`, `.gitattributes` | 透過 `git config core.hooksPath .githooks` 啟用自動驗證 |
 | `templates/` | 三大情境專案導入通用提示詞手冊 | `templates/project-onboarding-prompts.md` | 複製填入 `XXXX` 貼至 IDE 對話框 |

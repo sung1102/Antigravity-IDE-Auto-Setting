@@ -30,6 +30,7 @@ description: 軟體架構與程式碼審核技能。適用於 C/C++、Borland C+
 - 檢查跨執行緒更新 UI 是否正確透過 `Dispatcher`（或 `SynchronizationContext`），避免背景執行緒直接操作 `ObservableCollection` 或 UI 元件引發崩潰。
 - 檢查 `ICommand` 的 `CanExecute` 狀態同步、屬性變更通知（`INotifyPropertyChanged`）是否觸發無限迴圈或高頻重繪。
 - **鐵則**：不得為了修改方便而將既有 UI/MVVM 架構全部推翻重寫。
+- **視覺與排版協作邊界**：本技能專責資料流、跨執行緒 `Dispatcher` 與 MVVM 狀態綁定安全；若涉及前端視覺美化、排版網格、配色與 `DESIGN.md` 一致性，交由 `../auto-ui-architect/SKILL.md` 接手視覺層且嚴禁改動邏輯與事件綁定。
 
 ## 二、 變更與驗證原則
 1. 先查明現有測試、建置方式（MSBuild / .NET CLI / CMake / Make / pytest / npm）、靜態分析與專案命名慣例。
