@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Deterministic repository verification lever for Antigravity-IDE-Auto-Setting.
 .DESCRIPTION

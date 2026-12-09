@@ -212,7 +212,7 @@ else {
 }
 
 # (c) Scan .agents/skills/*/SKILL.md (and legacy .agent/skills/*/SKILL.md) for auto-trigger wording
-$autoTriggerRegex = '強制調用|自動觸發|自動調用|自動啟動'
+$autoTriggerRegex = '\u5f37\u5236\u8abf\u7528|\u81ea\u52d5\u89f8\u767c|\u81ea\u52d5\u8abf\u7528|\u81ea\u52d5\u555f\u52d5'
 $skillFiles = @()
 foreach ($dotDir in @('.agents', '.agent')) {
     $skRoot = Join-Path $targetRoot "$dotDir\skills"

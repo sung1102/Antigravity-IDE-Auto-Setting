@@ -19,6 +19,7 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+$env:GIT_PAGER = 'cat'
 
 try {
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
@@ -65,8 +66,8 @@ if ($null -eq $gitCmd -or -not (Test-Path -LiteralPath (Join-Path $root '.git'))
 }
 
 Write-Host '[SHIP] Git status & diff summary:' -ForegroundColor Cyan
-& git -C $root status -sb
-& git -C $root diff --stat
+& git --no-pager -C $root status -sb
+& git --no-pager -C $root diff --stat
 
 $porcelain = @(& git -C $root -c core.quotepath=false status --porcelain)
 if ($porcelain.Count -eq 0) {
