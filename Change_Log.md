@@ -187,3 +187,9 @@ This file is strictly **APPEND ONLY**. Never reorder, delete, or rewrite histori
   - Added `scripts/apply-project-hygiene.ps1` (default `-AuditOnly` read-only audit, `-Apply` to merge/create `.antigravityignore` and install `scripts/ship.ps1`) supporting `CSharp`, `BCB`, `RTL`, and `Firmware` profiles, checking `GEMINI.md <= 1200` chars, `.antigravityignore` coverage, project `SKILL.md` auto-trigger leftovers, and total always-on project rules budget.
   - Upgraded `templates/project-onboarding-prompts.md` to enforce the dual-layer memory architecture (`GEMINI.md <= 1200` chars + `docs/Project_Index.md`), `.antigravityignore`, and verify gates, and updated `skills/verification-harness-builder/SKILL.md` & `resources/verify-skill-template.md`.
   - Synced `scripts/verify-repo.ps1`, `docs/Repo_Index.md`, `README.md`, and `docs/Feature_Map.md` (`F-03`, `F-11`).
+
+## [2026-12-09] Full Documentation Sync, PS 5.1 UTF-8 BOM Compatibility & Upgrade Guide
+- **Base Commit**: `bd5cc76`
+- **Details**:
+  - Fixed Windows PowerShell 5.1 compatibility in `scripts/apply-project-hygiene.ps1` (replaced Chinese regex literals with ASCII `\uXXXX` escapes and confirmed UTF-8 reads), `templates/ship-template.ps1` (added `$env:GIT_PAGER = 'cat'` and `--no-pager`), and converted `scripts/verify-repo.ps1`, `scripts/apply-project-hygiene.ps1`, and `templates/ship-template.ps1` to UTF-8 with BOM.
+  - Audited and synced all remaining documentation against the Lite/Strict dual-mode and single-intent trigger architecture: updated `README.md` (added Section 10 daily natural-language prompt examples & legacy project upgrade guide), `docs/Architecture_and_Workflow.md`, `templates/project-onboarding-prompts.md`, `skills/verification-harness-builder/SKILL.md`, `.agents/skills/verify-antigravity-ide-auto-setting/SKILL.md`, `scripts/sync-config.sh`, and `VerificationCoverageMatrix.md`.

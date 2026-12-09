@@ -11,7 +11,7 @@
 
 ### 複製下方提示詞：
 ```text
-我要從零開始建立一個全新工程專案，請依全域工程審核技能組規範執行自動初始化：
+我要從零開始建立一個全新工程專案（[STRICT] 專案初始化流程），請依全域工程規範執行建置：
 
 【專案基本資料】
 - 專案名稱：XXXX_專案名稱
@@ -37,7 +37,7 @@
    git branch -M main
    git remote add origin https://github.com/XXXX_GITHUB帳號/XXXX_專案名稱.git
    git push -u origin main
-6. 依標準 7 大區塊格式回報建置結果。
+6. 依 `[STRICT]` 審核報告簡潔總結建置結果、驗證命令與遠端推送狀態。
 ```
 
 ---
@@ -47,7 +47,7 @@
 
 ### 複製下方提示詞：
 ```text
-我要將本地既有的舊專案納管至 GitHub，並由你進行系統架構逆向分析，產出基準技術文件供後續開發查閱。
+我要將本地既有的舊專案納管至 GitHub（[STRICT] 專案納管與唯讀逆向流程），請你進行系統架構分析並產出基準技術文件。
 【注意：本次為純唯讀分析與文件產出，絕不可修改或刪除任何既有程式碼、RTL 或組態檔！】
 
 【專案基本資料】
@@ -82,7 +82,7 @@
    git branch -M main
    git remote add origin https://github.com/XXXX_GITHUB帳號/XXXX_舊專案名稱.git
    git push -u origin main
-6. 依標準 7 大區塊格式回報分析結論、文件清單與推送狀態。
+6. 依 `[STRICT]` 審核報告回報分析結論、文件清單與推送狀態。
 ```
 
 ---
@@ -92,7 +92,7 @@
 
 ### 複製下方提示詞：
 ```text
-本專案已在 Git 納管開發中，現在需要升級並導入最新版全域工程審核規範與 GEMINI.md 索引架構。
+本專案已在 Git 納管開發中，現在需要進行「防耗能與雙層記憶架構」升級（[STRICT] 治理升級流程）。
 【注意：本次升級僅限治理文件與工作流對齊，嚴禁變更任何既有商業邏輯、API 契約或 RTL 行為！】
 
 【專案基本資料】
@@ -119,5 +119,5 @@
    git add GEMINI.md Change_Log.md VerificationCoverageMatrix.md docs/ .agents/
    git commit -m "chore: align XXXX_專案名稱 with global engineering review governance"
    git push origin main
-6. 依標準 7 大區塊格式回報升級結果。
+6. 依 `[STRICT]` 審核報告回報升級結果（含 `apply-project-hygiene.ps1 -AuditOnly` 前後字元數對比）。
 ```

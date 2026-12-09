@@ -126,9 +126,9 @@
 
 | 情境編號 | 適用場景 | 核心動作 |
 |---|---|---|
-| **情境 1** | 全新專案開發 | 建立專案骨幹與編譯/Lint 門檻、初始化 Git、綁定 GitHub 私人庫、產生 `GEMINI.md`、`docs/Feature_Map.md` 與 `.agents/skills/verify-*` |
-| **情境 2** | 舊專案納管至 GitHub | Git 基準建置、唯讀逆向分析、產出 `docs/` `01~04` 架構/通訊/Feature Map 文件、`.agents/skills/verify-*` 並推送 |
-| **情境 3** | 現有專案升級 AI 規範 | 保留原始功能，升級 `GEMINI.md`、`docs/Feature_Map.md`、`.agents/skills/verify-*`、`Change_Log.md`、驗證覆蓋矩陣與錯誤硬化檢查 |
+| **情境 1** | 全新專案開發 | 套用 `apply-project-hygiene.ps1 -Apply`（`.antigravityignore` + `<專案>/scripts/ship.ps1`）、建立雙層記憶（`GEMINI.md <= 1200` 字元 ＋ `docs/Project_Index.md`）、`docs/Feature_Map.md` 與 `.agents/skills/verify-*` |
+| **情境 2** | 舊專案納管至 GitHub | Git 基準建置、套用 `.antigravityignore` 與 `ship.ps1`、`[STRICT]` 唯讀逆向產出 `docs/` `01~04` 與 `docs/Project_Index.md`、精簡 `GEMINI.md` 與 `.agents/skills/verify-*` |
+| **情境 3** | 早期專案防耗能全面升級 | `apply-project-hygiene.ps1` 體檢與初始化、將過長 `GEMINI.md` 拆分為 `<= 1200` 字元 ＋ `docs/Project_Index.md`、淨化專案技能觸發詞與補齊驗證門檻 |
 
 所有範本內的 `XXXX` 均為填空佔位符，替換為實際名稱後直接貼入 Antigravity IDE 對話框即可執行。
 
@@ -182,20 +182,20 @@
 
 ## 六、 維護本規則庫與手動自檢
 
-- **修改規則、技能或範本後跑一鍵自檢**（Windows PowerShell；已啟用 `.githooks/pre-commit` 時 `git commit` 亦會自動攔截）：
+- **修改規則、技能或範本後跑一鍵自檢**（Windows PowerShell 5.1+；已啟用 `.githooks/pre-commit` 時 `git commit` 亦會自動攔截）：
   ```powershell
-  powershell -ExecutionPolicy Bypass -File .\scripts\verify-repo.ps1
+  powershell.exe -ExecutionPolicy Bypass -File .\scripts\verify-repo.ps1
   ```
-- **推送修改後的設定或範本**（PowerShell）：
+- **本地一鍵驗證＋提交＋推送**（免卡 git 分頁器）：
   ```powershell
-  git -C "$HOME\.gemini\config" status -sb; git -C "$HOME\.gemini\config" add .; git -C "$HOME\.gemini\config" commit -m "chore: update config"; git -C "$HOME\.gemini\config" push origin main
+  powershell.exe -ExecutionPolicy Bypass -File .\templates\ship-template.ps1 -ProjectRoot . -CommitMessage "chore: update config" -Push
   ```
 
 ---
 
-## 七、 每週專案進度盤點、優化排查與下週規劃（含 `/automation` 自動排程）
+## 七、 每週專案進度盤點、優化排查與下週規劃（單獨觸發，含 `/automation` 排程）
 
-在任何已導入本套件的專案視窗中，只要詢問「**幫我盤點這週進度、排查目前還有哪些可優化項目，並排出下週計畫**」，系統會自動調用 `weekly-project-review-and-roadmap` 技能：
+在目標專案視窗中，**明確要求**「幫我盤點這週進度、排查優化項目並排出下週計畫」或呼叫 `/weekly-project-review-and-roadmap` 時，系統才會**單獨**啟動 `weekly-project-review-and-roadmap`（嚴禁連帶觸發其他技能）：
 
 1. **一鍵唯讀快照蒐證（不改動任何產品程式碼）**：
    自動執行 `collect-weekly-snapshot.ps1` / `.sh`，掃描近 7 天 Git 提交、`backup/*` 未清理分支、`Change_Log.md`、`VerificationCoverageMatrix.md` 中仍為 `FAIL / BLOCKED / NOT RUN` 的缺口、`docs/Feature_Map.md` 漂移狀態與全專案 `TODO / FIXME / HACK / [DEPRECATED]` 技術債。
@@ -206,9 +206,9 @@
 
 ---
 
-## 八、 版本發布打包、燒錄與執行檔追溯暨更新紀錄（SW + FW + RTL）
+## 八、 版本發布打包、燒錄與執行檔追溯暨更新紀錄（單獨觸發）
 
-當軟體（`.exe` / `.msi` / `.zip`）、韌體（`.hex` / `.bin` / `.elf`）或 FPGA RTL（`.bit` / `.mcs` / `.sof` / `.ltx`）準備發布給測試或現場團隊時，在該專案對話視窗詢問「**準備發布 `vX.Y.Z`，請整理燒錄檔／執行檔、核對版本相容性並產出更新說明**」，系統會自動調用 [`skills/release-packaging-and-changelog/SKILL.md`](skills/release-packaging-and-changelog/SKILL.md)：
+當軟體（`.exe` / `.msi` / `.zip`）、韌體（`.hex` / `.bin` / `.elf`）或 FPGA RTL（`.bit` / `.mcs` / `.sof` / `.ltx`）準備發版打包時，**明確要求**「準備發版打包 `vX.Y.Z`、核對相容性與 Release Notes」或呼叫 `/release-packaging-and-changelog`，系統才會**單獨**啟動 [`skills/release-packaging-and-changelog/SKILL.md`](skills/release-packaging-and-changelog/SKILL.md)（嚴禁連帶觸發其他技能）：
 
 1. **發布門檻與雙軌追溯**：
    - 嚴格執行 Clean Worktree Gate 與領域檢查（軟體測試／內嵌版號；RTL 須確認 STA `WNS >= 0`, `TNS == 0` 與 `HW_VER`/`GIT_HASH` 暫存器）；尚未實體上板驗證者自動標示 `-rc.N` 並誠實列為 `NOT RUN` / `BLOCKED`。
@@ -237,3 +237,23 @@
 3. **既有專案新功能擴充（模式 B）**：新增頁面、面板、卡片或彈窗時，強制讀取並繼承專案根目錄 `DESIGN.md` 與既有 Tokens（若無則先反推抽離基準），確保新舊介面風格 100% 一致並回寫新共用元件規範。
 4. **全新專案自動定調（模式 C）**：依功能說明與 `README.md` 自動匹配專業設計原型（精密硬體觸控風 / 高密度技術儀表風 / 現代極簡商務風 / 編輯排版極簡風），產出 `DESIGN.md` 與核心畫面。
 5. **非視覺任務自動休眠**：純後端 API、資料庫、韌體、演算法或 CLI 任務完全不觸發，亦不在非前端專案建立 `DESIGN.md`。
+
+---
+
+## 十、 日常自然語言提問技巧與早期專案升級
+
+1. **日常 Lite 快車道（90% 開發場景，省下 65%–80% 配額）**：
+   - **提問方式**：直接用自然語言說具體檔案／現象與目標，例如：「`I2cMasterViewModel.cs` 的 `PreviewBatchPlan` 這裡少檢查 null，幫我補上最小防護就好」，結尾可補充「我自己跑驗證」；不需加上 `[STRICT]`。
+   - **結果**：AI 直接最小修改、不載入大型 `SKILL.md`、不輸出 7 大冗長區塊、不代跑 Git 分支或長腳本，只給 1 行本地驗證指令。
+2. **`[STRICT]` 顯式嚴格審查（關鍵節點再用）**：
+   - **提問方式**：明確輸入 `[STRICT]`、`/engineering-review-orchestrator`，或白話說「請啟動嚴格審核／深度審查」；例如：「`[STRICT]` 先唯讀追蹤 FT601Q USB 封包長度與 eDP AUX 超時的原因，不要改碼」。
+3. **專項技能單獨點名（嚴禁連鎖觸發）**：
+   - 美化畫面：「幫我把這個 Web 設定頁做 UI 美化翻新（或 `/auto-ui-architect`）」
+   - 週報健檢：「幫我盤點這週進度與下週規劃（或 `/weekly-project-review-and-roadmap`）」
+   - 發版打包：「準備發版打包 `v1.2.0` 與 Release Notes（或 `/release-packaging-and-changelog`）」
+   - 驗證框架：「幫這個專案建立驗證框架與 Feature Map（或 `/verification-harness-builder`）」
+4. **早期已採用舊規範的專案如何全面升級**：
+   - Step 1：先於本機更新全域大腦（`scripts/sync-config.ps1`）並在 IDE **Customizations → Plugins** 關閉 **Swarm**。
+   - Step 2：在目標舊專案目錄先唯讀體檢：`powershell.exe -ExecutionPolicy Bypass -File "$HOME\.gemini\config\scripts\apply-project-hygiene.ps1" -ProjectRoot . -Profiles CSharp -AuditOnly`（依技術棧選 `CSharp` / `BCB` / `RTL` / `Firmware`）。
+   - Step 3：加上 `-Apply` 自動產生／合併 `.antigravityignore` 與本地一鍵收尾腳本（目標專案內的 `ship.ps1`）。
+   - Step 4：若舊專案 `GEMINI.md > 1200` 字元，透過 `templates/project-onboarding-prompts.md` 的**情境 3**提示詞請 AI 拆為雙層記憶（`GEMINI.md <= 1200` 字元 ＋ `docs/Project_Index.md`），並清除專案 `.agents/skills/*/SKILL.md` 內的泛用自動觸發字眼。

@@ -30,9 +30,10 @@ flowchart TD
 
 ---
 
-## 二、 工作模式切換（MODE）與五階段標準閉環
+## 二、 雙模式工作流（Lite 日常快車道 vs `[STRICT]` 五階段閉環）
 
-每次對話開頭強制標示當前 `MODE`，並依下列狀態機推進，**不可跳過蒐證直接盲改**：
+- **預設 Lite 模式（日常改碼／問答）**：不主動載入大型 `SKILL.md`、不強迫輸出 7 大區塊、不代跑 Git 收尾或長腳本；直接最小必要修改並附上 1 行本地驗證／收尾指令（可用 `<專案>/scripts/ship.ps1`）。若研判跨層風險過高，僅用 1 行詢問使用者是否切換 `[STRICT]`。
+- **`[STRICT]` 顯式模式（五階段標準閉環）**：僅於使用者明確輸入 `[STRICT]`、`/engineering-review-orchestrator` 或要求「嚴格審核／深度審查」時啟用，開頭標示 `MODE` 並依下列狀態機推進：
 
 ```mermaid
 flowchart LR
@@ -59,19 +60,19 @@ flowchart LR
 
 ## 三、 10 大全域技能 ＋ 1 在地技能詳解
 
-| 技能名稱 | 觸發時機與定位 | 搭配之關鍵模板 / 清單 | 核心防呆規則與連動 |
+| 技能名稱 | 觸發時機與定位（高門檻單一意圖） | 搭配之關鍵模板 / 清單 | 核心防呆規則與連動 |
 |---|---|---|---|
-| `engineering-review-orchestrator` | **主控入口**：任何異常排查、重構、開發規劃或審核皆優先載入 | `skills/engineering-review-orchestrator/resources/trace-report-template.md`、`skills/engineering-review-orchestrator/resources/change-plan-template.md` | 負責專案類型識別、MODE 判定、Phase 1–5 調度、高風險獨立盲審與統一 7 區塊輸出格式 |
-| `software-architecture-review` | **軟體與桌面 UI**：C#/WPF/MVVM、C++、Python、JS/TS、Web API | `skills/software-architecture-review/resources/software-checklist.md` | 查呼叫鏈、非同步 `CancellationToken`/鎖、`IDisposable`、UI `Dispatcher` 與錯誤硬化至 `.editorconfig`/Analyzer |
-| `rtl-hardware-review` | **硬體與 FPGA**：Verilog/SystemVerilog/VHDL、Testbench、SDC/XDC | `skills/rtl-hardware-review/resources/rtl-checklist.md` | 查 Clock/Reset/CDC/RDC、握手 `valid/ready`、位寬符號、`<=` vs `=`、Latch 與 `verilator`/Batch Sim 硬化 |
-| `protocol-stack-contract-review` | **通訊協定與軟硬體介面**：USB/FT601Q、eDP AUX、I2C/SPI、Register Map | `skills/protocol-stack-contract-review/resources/protocol-checklist.md` | 查單一正式通道、Length 單位與對齊、TL ACK vs AL 語義完成、分片重組、暫存器副作用與 Golden Trace Replay |
-| `observed-baseline-and-ssot-sync` | **實測逆向與防漂移**：LA/示波器/Sniffer 實測、多輪修正後規格同步 | `skills/observed-baseline-and-ssot-sync/resources/baseline-ssot-checklist.md`、`skills/observed-baseline-and-ssot-sync/resources/suspicious-behavior-report-template.md` | **先 100% 原樣仿照，後外層變通**；有可疑停 `PLAN_ONLY` 提報；修正確認後強制回溯掃描同步舊檔與複本 |
-| `change-safety-and-verification` | **變更安全與紀錄**：任何改碼實作、回滾備份與驗證結案強制調用 | `skills/change-safety-and-verification/resources/verification-template.md` | **Git 優先備份（嚴禁實體拷貝）**、最小純淨 Diff（Unslop）、`Change_Log` Append-Only、`Regression` vs `New Behavior` 證據分離 |
-| `verification-harness-builder` | **可執行槓桿與硬化**：開新/納管/升級專案、建置驗收腳本與重複錯誤升級 | `skills/verification-harness-builder/resources/feature-map-template.md`、`skills/verification-harness-builder/resources/verify-skill-template.md`、`skills/verification-harness-builder/resources/guardrail-snippets.md` | 為專案產出 `docs/Feature_Map.md` 與 `.agents/skills/verify-<project>/`，區分 `Doc Drift` vs `Product Bug`，推動 Prose → Guardrail 硬化 |
-| `weekly-project-review-and-roadmap` | **每週盤點與路線規劃**：週期進度彙整、缺口掃描、全專案優化排查與下週規劃 | `skills/weekly-project-review-and-roadmap/resources/weekly-review-template.md`、`skills/weekly-project-review-and-roadmap/resources/automation-prompt-guide.md`、`skills/weekly-project-review-and-roadmap/scripts/collect-weekly-snapshot.ps1` | 嚴守唯讀不改產品碼；先跑快照腳本彙整 Git/矩陣/`TODO`，再產出 `P0~P2` 優化清單與下週規劃（可搭配 `/automation` 存檔 `docs/weekly/YYYY-Www.md`） |
-| `release-packaging-and-changelog` | **發布打包與更新日誌**：軟體執行檔／RTL 燒錄檔發布門檻、版本相容與追溯 | `skills/release-packaging-and-changelog/resources/release-checklist.md`、`skills/release-packaging-and-changelog/resources/release-notes-template.md`、`skills/release-packaging-and-changelog/resources/release-manifest-example.json`、`skills/release-packaging-and-changelog/scripts/create-release-bundle.ps1` | Clean Worktree Gate；二進位輸出至 `.gitignore` 排除之發布包目錄；產出 `SHA256SUMS`、相容矩陣、Release Notes、Append-Only `Change_Log` 與 Annotated Tag |
-| `auto-ui-architect` | **UI 自動評估與風格對齊**：前端介面美化、跨頁一致性繼承與新專案設計定調 | `skills/auto-ui-architect/references/design-matrix.md`、`rules/30-ui-auto-router.md` | Fast-Track / 模式 A / B / C 四段分流；100 分制診斷並複評至 >= 85 分；邏輯凍結護欄嚴禁改動 API 與事件綁定；非視覺任務自動休眠 |
-| `verify-antigravity-ide-auto-setting` | **本倉庫自我驗證（範例）**：修改本全域設定庫時執行之在地技能 | `scripts/verify-repo.ps1`、`.githooks/pre-commit`、`docs/Feature_Map.md` | 示範如何以自動化腳本＋負向夾具測試＋Pre-Commit Hook 守護規則庫本身不漂移 |
+| `engineering-review-orchestrator` | **主控審查（`[STRICT]`）**：僅於輸入 `[STRICT]`、`/engineering-review-orchestrator` 或明確要求嚴格／深度審查時載入 | `skills/engineering-review-orchestrator/resources/trace-report-template.md`、`skills/engineering-review-orchestrator/resources/change-plan-template.md` | 負責專案類型識別、MODE 判定、Phase 1–5 調度與 7 區塊輸出格式；日常修 Bug 禁止自動觸發 |
+| `software-architecture-review` | **軟體與桌面 UI 審查（`[STRICT]`）**：僅於 `[STRICT]`、`/software-architecture-review` 或明確要求軟體架構審查時使用 | `skills/software-architecture-review/resources/software-checklist.md` | 查呼叫鏈、非同步 `CancellationToken`/鎖、`IDisposable`、UI `Dispatcher` 與錯誤硬化至 `.editorconfig`/Analyzer |
+| `rtl-hardware-review` | **硬體與 FPGA 審查（`[STRICT]`）**：僅於 `[STRICT]`、`/rtl-hardware-review` 或明確要求 RTL／時脈／CDC 審查時使用 | `skills/rtl-hardware-review/resources/rtl-checklist.md` | 查 Clock/Reset/CDC/RDC、握手 `valid/ready`、位寬符號、`<=` vs `=`、Latch 與 `verilator`/Batch Sim 硬化 |
+| `protocol-stack-contract-review` | **通訊協定契約審查（`[STRICT]`）**：僅於 `[STRICT]`、`/protocol-stack-contract-review` 或明確要求協定對齊檢查時使用 | `skills/protocol-stack-contract-review/resources/protocol-checklist.md` | 查單一正式通道、Length 單位與對齊、TL ACK vs AL 語義完成、分片重組、暫存器副作用與 Golden Trace Replay |
+| `observed-baseline-and-ssot-sync` | **實測基準與 SSOT 同步（`[STRICT]`）**：僅於 `[STRICT]`、`/observed-baseline-and-ssot-sync` 或明確進行抓包對齊／SSOT 檢查時使用 | `skills/observed-baseline-and-ssot-sync/resources/baseline-ssot-checklist.md`、`skills/observed-baseline-and-ssot-sync/resources/suspicious-behavior-report-template.md` | **先 100% 原樣仿照，後外層變通**；有可疑停 `PLAN_ONLY` 提報；修正確認後回溯同步舊檔與複本 |
+| `change-safety-and-verification` | **變更安全與驗證流程（`[STRICT]`）**：僅於 `[STRICT]`、`/change-safety-and-verification` 或明確要求完整安全／驗證流程時使用 | `skills/change-safety-and-verification/resources/verification-template.md` | **Git 優先備份（嚴禁實體拷貝）**、最小純淨 Diff、`Change_Log` Append-Only、`Regression` vs `New Behavior` 證據分離；Lite 下僅提示指令不代跑 |
+| `verification-harness-builder` | **驗證槓桿與硬化（專項單獨觸發）**：僅於明確要求建立驗證框架、Feature Map、錯誤硬化或 `/verification-harness-builder` 時使用 | `skills/verification-harness-builder/resources/feature-map-template.md`、`skills/verification-harness-builder/resources/verify-skill-template.md`、`skills/verification-harness-builder/resources/guardrail-snippets.md` | 為專案產出 `docs/Feature_Map.md`、`.agents/skills/verify-<project>/` 與 `GEMINI.md <= 1200` / `.antigravityignore` 門檻；嚴禁連鎖觸發其他技能 |
+| `weekly-project-review-and-roadmap` | **每週盤點與路線規劃（專項單獨觸發）**：僅於明確要求盤點本週進度、週報、下週規劃或 `/weekly-project-review-and-roadmap` 時使用 | `skills/weekly-project-review-and-roadmap/resources/weekly-review-template.md`、`skills/weekly-project-review-and-roadmap/resources/automation-prompt-guide.md`、`skills/weekly-project-review-and-roadmap/scripts/collect-weekly-snapshot.ps1` | 嚴守唯讀不改產品碼；先跑快照腳本再產出 `P0~P2` 優化清單與下週規劃；嚴禁連鎖觸發其他技能 |
+| `release-packaging-and-changelog` | **發布打包與更新日誌（專項單獨觸發）**：僅於明確要求發版打包、建立發行包或 `/release-packaging-and-changelog` 時使用 | `skills/release-packaging-and-changelog/resources/release-checklist.md`、`skills/release-packaging-and-changelog/resources/release-notes-template.md`、`skills/release-packaging-and-changelog/resources/release-manifest-example.json`、`skills/release-packaging-and-changelog/scripts/create-release-bundle.ps1` | Clean Worktree Gate；二進位輸出至 `.gitignore` 排除目錄；產出 `SHA256SUMS`、相容矩陣、Release Notes、Append-Only `Change_Log` 與 Annotated Tag |
+| `auto-ui-architect` | **UI 評估與風格對齊（專項單獨觸發）**：僅於明確要求介面美化翻新、視覺定調或 `/auto-ui-architect` 時使用 | `skills/auto-ui-architect/references/design-matrix.md`、`rules/30-ui-auto-router.md` | `30-ui-auto-router.md` 為 `manual`；Fast-Track / 模式 A / B / C 分流；邏輯凍結護欄嚴禁改動 API 與事件綁定；嚴禁連鎖觸發 |
+| `verify-antigravity-ide-auto-setting` | **本倉庫自我驗證（在地槓桿）**：修改本全域設定庫後執行 | `scripts/verify-repo.ps1`、`.githooks/pre-commit`、`docs/Feature_Map.md` | 驗證 Rules/Skills Schema、連結完整性、SSOT、`always_on <= 1200` 字元預算與 Pre-Commit Hook |
 
 ---
 
@@ -82,15 +83,15 @@ flowchart LR
 依照專案所處狀態，建議於**該專案自己的獨立工作區視窗**執行對應流程（詳見 `templates/project-onboarding-prompts.md`）：
 
 1. **情境 1 — 全新專案從零開發**
-   - `git init` ＋ `.gitignore` → 建立骨架、`GEMINI.md`、`docs/Feature_Map.md`、`Change_Log.md`、`VerificationCoverageMatrix.md` → 設定編譯/Lint 嚴格門檻與 `.agents/skills/verify-<project>/` → 實跑 Stage 1 驗證後綁定同名 GitHub 私人倉。
+   - `git init` ＋ `.gitignore` ＋ 執行 `scripts/apply-project-hygiene.ps1 -ProjectRoot . -Profiles <...> -Apply`（產生 `.antigravityignore` 與 `<專案>/scripts/ship.ps1`）→ 建立雙層記憶（`GEMINI.md <= 1200` 字元 ＋ `docs/Project_Index.md`）、`docs/Feature_Map.md`、`Change_Log.md`、`VerificationCoverageMatrix.md` → 設定編譯/Lint/`GEMINI.md` 預算門檻與 `.agents/skills/verify-<project>/` → 實跑 Stage 1 驗證後推送。
 2. **情境 2 — 本機既有舊專案納管至 GitHub**
-   - 先做 Git Baseline（不複製實體備份資料夾）→ 全程 `MODE: TRACE_ONLY` 唯讀逆向分析，產出 `docs/01~03`（RTL/軟體/協定）與 `docs/04_Feature_and_Verification_Map.md` → 建置 `GEMINI.md`、`.agents/skills/verify-<project>/`、`Change_Log.md` 與 `VerificationCoverageMatrix.md`。
-3. **情境 3 — 已有規範專案「差分增量升級（Delta Upgrade）」**
-   - **不推翻舊有 `docs/01~03` 與歷史紀錄**！先挑 **1 個主力試點專案**，僅針對新增機制做增量補齊：
-     1. 於 `GEMINI.md` 補入 `Tier 1 > Tier 2 > Tier 3` 優先序並掃描過時文件漂移；
-     2. 補建 `docs/Feature_Map.md` 與 `.agents/skills/verify-<project>/SKILL.md` 整合既有建置/模擬/重播指令；
-     3. 從 `Change_Log.md` 挑選 1~3 個曾重複發生的問題，參照 `skills/verification-harness-builder/resources/guardrail-snippets.md` 硬化為編譯/Lint/Test/Pre-Commit 門檻。
-   - 待該試點專案跑順並將摩擦點反哺回本設定庫後，再複製推廣至其他專案。
+   - 先做 Git Baseline（不複製實體備份資料夾）＋ 套用 `apply-project-hygiene.ps1 ... -Apply` → `[STRICT]` 執行 `MODE: TRACE_ONLY` 唯讀逆向分析，產出 `docs/01~03`（RTL/軟體/協定）、`docs/04_Feature_and_Verification_Map.md` 與 `docs/Project_Index.md` → 建置精簡 `GEMINI.md`（`<= 1200` 字元）、`.agents/skills/verify-<project>/`、`Change_Log.md` 與 `VerificationCoverageMatrix.md`。
+3. **情境 3 — 早期已採用規範專案「防耗能全方面升級（Delta Upgrade）」**
+   - **不推翻舊有 `docs/01~03` 與歷史紀錄**！先更新本機 `~/.gemini/config`（`sync-config.ps1`）並關閉 Swarm 外掛，再針對舊專案執行 4 步增量升級：
+     1. 執行 `scripts/apply-project-hygiene.ps1 -ProjectRoot <專案> -Profiles <CSharp|BCB|RTL|Firmware> -AuditOnly` 盤點缺口，確認後改用 `-Apply` 自動產生 `.antigravityignore` 與 `<專案>/scripts/ship.ps1`；
+     2. **雙層記憶拆解**：將舊專案過長（`> 1200` 字元）的 `GEMINI.md` 架構索引搬移至 `docs/Project_Index.md`，根目錄 `GEMINI.md` 瘦身至 `<= 1200` 字元（僅留核心紅線、Tier 1>2>3 與指向 `docs/Project_Index.md`）；
+     3. 檢查專案 `.agents/skills/*/SKILL.md` 的 `description`，移除「強制調用 / 自動觸發 / 自動調用」等寬鬆字眼，改為顯式或單一意圖觸發；
+     4. 於目標專案 `<專案>/scripts/verify.ps1` 補入 `GEMINI.md <= 1200` 字元與 `.antigravityignore` 存在檢查（並從 `Change_Log.md` 挑選高頻錯誤硬化為靜態／回歸門檻）。
 
 ---
 
@@ -105,7 +106,7 @@ flowchart LR
 
 ## 六、 每週進度盤點與全專案優化巡檢流程
 
-若專案需每週回顧成果、排查遺留缺口與制定下週計畫，可透過以下兩種模式執行 `weekly-project-review-and-roadmap`：
+若專案需每週回顧成果、排查遺留缺口與制定下週計畫，僅於明確要求該專項任務時單獨執行 `weekly-project-review-and-roadmap`（嚴禁連帶觸發其他技能）：
 1. **即時主動詢問**：在目標專案視窗提出「盤點本週進度、優化建議與下週規劃」，AI 先執行 `collect-weekly-snapshot.ps1` / `.sh` 取得近 7 天實證快照並實跑既有驗證槓桿，再對照領域清單產出 `P0/P1/P2` 優化項目與下週排程。
 2. **搭配 `/automation` 定時產出**：依 `skills/weekly-project-review-and-roadmap/resources/automation-prompt-guide.md` 建立每週背景排程（如 `CRON_TZ=Asia/Taipei 0 17 * * 5`），透過首次試跑授權唯讀命令後，每週自動將週報寫入目標專案 `docs/weekly/YYYY-Www.md`。
 

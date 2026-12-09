@@ -17,7 +17,8 @@ description: Antigravity-IDE-Auto-Setting 本倉庫專屬自我驗證技能（Do
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\verify-repo.ps1
 ```
-- **通過準則**：Exit Code `0`，`Summary: 7/7 checks passed.`（涵蓋 Rules Frontmatter、Skills Schema、Link Integrity、Markdown Fences、SSOT Index Sync、`Change_Log.md` Append-Only 與 Dogfooding & Drift Gate）。
+1. **通過準則**：Exit Code `0`，`Summary: 7/7 checks passed.`（涵蓋 Rules Frontmatter、Skills Schema、Link Integrity、Markdown Fences、SSOT Index Sync、`Change_Log.md` Append-Only、Dogfooding 與 `always_on <= 1200` 字元預算門檻）。
+2. 同時確認新增／修改之 PowerShell 腳本以 UTF-8 with BOM 存檔且於 Windows PowerShell 5.1 (`powershell.exe`) 解析與實跑通過。
 
 ### Stage B — Hook 生效檢查與負向護欄失效偵測（驗證護欄未退化）
 1. 確認本機 Git Hook 已掛載並可實際執行：
@@ -41,5 +42,5 @@ git ls-remote --heads https://github.com/sung1102/Antigravity-IDE-Auto-Setting.g
 - 確認工作區、GitVault 鏡像與 `~/.gemini/config` 一致；若無互動憑證導致 GitHub 推送失敗，需於回覆誠實標記為 `BLOCKED` 並提供使用者可執行的推送指令。
 
 ## 3. 驗證完成回報檢查
-1. 依 `docs/Feature_Map.md` 核對受影響的功能項目（`F-01` ~ `F-06`），嚴格區分 **Doc Drift** 與 **實作缺陷**。
+1. 依 `docs/Feature_Map.md` 核對受影響的功能項目（`F-01` ~ `F-11`），嚴格區分 **Doc Drift** 與 **實作缺陷**。
 2. 同步更新 `VerificationCoverageMatrix.md` 的真實狀態（`PASS` / `FAIL` / `BLOCKED` / `NOT RUN`）。

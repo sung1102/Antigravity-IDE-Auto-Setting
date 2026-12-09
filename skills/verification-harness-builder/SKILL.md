@@ -64,7 +64,7 @@ description: 專案級可執行驗證槓桿、Feature Map 與重複錯誤硬化�
 
 ## 四、 重複錯誤硬化協議（Prose-to-Guardrail Escalation）
 
-當同一個專案中出現 **第 2 次以上同類 AI/人為失誤**（例如：忘記傳遞 `CancellationToken`、WPF 背景執行緒更新 UI、RTL 遺漏 `default` 分支、忘記同步更新 `GEMINI.md` 模組索引或覆寫歷史 `Change_Log`）：
+當同一個專案中出現 **第 2 次以上同類 AI/人為失誤**（例如：忘記傳遞 `CancellationToken`、WPF 背景執行緒更新 UI、RTL 遺漏 `default` 分支、忘記同步更新 `docs/Project_Index.md` 或覆寫歷史 `Change_Log`）：
 1. **禁止只追加散文提醒**：不要僅在 `GEMINI.md` 或 `SKILL.md` 多加一條「請記得不要犯 X」。
 2. **強制升級為決定性護欄（Deterministic Guardrail）**：在 `PLAN_ONLY` 提出並將檢查寫入以下至少一層：
    - **語法/型別/編譯層**：開啟更嚴格的編譯器警告為錯誤、靜態 Analyzer 或型別約束。
