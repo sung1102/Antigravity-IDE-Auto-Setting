@@ -1,6 +1,6 @@
 ---
 name: software-architecture-review
-description: 軟體架構與程式碼審核技能。適用於 C/C++、Borland C++ Builder、C#/.NET、WPF/MVVM、Python、Java、JavaScript/TypeScript、Web、後端、API、資料處理與桌面應用軟體的錯誤追查、架構審查、併發分析與最小安全重構。
+description: 軟體架構與併發生命週期審核清單。僅於使用者明確輸入 [STRICT]、/software-architecture-review，或明確要求進行軟體架構審查時使用；日常修 Bug 與小改動禁止觸發。
 ---
 
 # Software Architecture Review（軟體架構審核技能）

@@ -1,0 +1,19 @@
+# Borland / Embarcadero C++ Builder (BCB) Ignore Rules
+Win32/
+Win64/
+Debug/
+Release/
+__history/
+__recovery/
+*.obj
+*.tds
+*.ilc
+*.ild
+*.ilf
+*.ils
+*.map
+*.res
+*.dcu
+*.bpl
+*.local
+*.identcache

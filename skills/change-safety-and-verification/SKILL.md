@@ -1,11 +1,11 @@
 ---
 name: change-safety-and-verification
-description: 變更安全保護、Git 優先版本回滾（嚴禁重複實體拷貝）、同名一對一映射、全新/現有本地專案自動版本控制、Append-Only 變更紀錄與真實驗證制度技能。在開立新專案、執行程式碼/RTL/韌體修改（IMPLEMENT）及驗收測試（VERIFY_ONLY）時強制調用。
+description: 變更安全保護、Git 優先回滾、Append-Only 變更紀錄與真實驗證規範。僅於使用者明確輸入 [STRICT]、/change-safety-and-verification，或明確要求執行嚴格安全審查／完整驗證流程時使用；日常小改動禁止觸發。
 ---
 
 # Change Safety and Verification（變更安全與版本驗證制度技能）
 
-負責所有工程專案共同的版本初始化、Git 優先回滾備份、工作區保護、歷史紀錄維護與真實驗證制度。任何專案開立、實作與驗證階段都必須嚴格遵守本技能規範。
+負責 `[STRICT]` 嚴格模式下之專案版本初始化、Git 優先回滾備份、工作區保護、歷史紀錄維護與真實驗證制度。日常 Lite 模式下僅遵守底線原則，不自動代跑 Git 分支、日誌更新或長腳本。
 
 ## 一、 專案層級自動備份制度（Git 優先，嚴禁重複實體拷貝）
 

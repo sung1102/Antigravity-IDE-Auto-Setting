@@ -1,6 +1,6 @@
 ---
 name: verification-harness-builder
-description: 專案級可執行驗證槓桿（Verification Lever）、行為級 Feature Map、重複錯誤硬化升級（Deterministic Guardrails）與驗證資產維護技能。在開立新專案、納管/升級舊專案、建立 .agents/skills/verify-<project>/ 或同類錯誤重複發生需升級為自動檢查時調用。
+description: 專案級可執行驗證槓桿、Feature Map 與重複錯誤硬化技能。僅於使用者明確要求建立驗證框架、Feature Map、錯誤硬化腳本或呼叫 /verification-harness-builder 時單獨觸發，嚴禁連帶觸發其他技能。
 ---
 
 # Verification Harness Builder（專案驗證槓桿與錯誤硬化技能）
@@ -16,7 +16,9 @@ description: 專案級可執行驗證槓桿（Verification Lever）、行為級 
 
 ## 一、 四大技術棧「驗證槓桿（Verification Lever）」建置標準
 
-在開立或納管專案時，依專案技術棧於專案內建立**非互動式、一鍵可重複執行、明確回傳 Exit Code** 的驗證入口（例如 `<ProjectRoot>/scripts/verify.ps1`、`Makefile` `verify` target 或 `tests/` runner）：
+在開立或納管專案時，依專案技術棧於專案內建立**非互動式、一鍵可重複執行、明確回傳 Exit Code** 的驗證入口（例如 `<ProjectRoot>/scripts/verify.ps1`、`Makefile` `verify` target 或 `tests/` runner），並強制內建**雙層防耗能衛生門檻**：
+- **字元預算門檻**：檢查專案根目錄 `GEMINI.md`（及常駐專案規則）總字元數 **`<= 1200` 字元**；完整模組導覽應置於 `docs/Project_Index.md`，防止每輪對話白繳常駐 Token 稅。
+- **上下文排除門檻**：檢查專案根目錄存在 `.antigravityignore`（可透過 `$HOME\.gemini\config\scripts\apply-project-hygiene.ps1` 依 `CSharp | BCB | RTL | Firmware` 產生／稽核），排除大型編譯產物、波形與抓包檔。
 
 ### 1. 桌面軟體 / 應用服務（C# / WPF / C++ / Python）
 - **編譯安全門檻**：優先啟用高嚴格度靜態門檻（例如 C# `.csproj` 啟用 `Nullable` 與 `<TreatWarningsAsErrors>`、`.editorconfig` / Roslyn Analyzer 禁止 `async void`；C++ 啟用 `/W4` 或 `-Wall -Wextra`；Python 啟用 `ruff` / `mypy` / `pytest`）。
@@ -46,6 +48,7 @@ description: 專案級可執行驗證槓桿（Verification Lever）、行為級 
    - **AI 驗證槓桿指令**：如何用專案既有腳本或模擬器實際驅動並驗證。
    - **已知地雷與實測前提**：常見誤區、時序限制或硬體前置條件。
 2. **專案級驗證技能（`.agents/skills/verify-<Project_Key_Name>/SKILL.md`）**：參照 `resources/verify-skill-template.md`，定義該專案從「環境啟動 → 低成本快速驗證 → 核心行為驗證 → 證據輸出」的標準步驟。
+   - **觸發描述禁令**：生成的專案 `SKILL.md` `description` **嚴禁包含泛用自動觸發字眼**（如「強制調用 / 自動觸發 / 自動調用」或寬鬆關鍵字 Bug/修改/介面），必須限定僅於使用者明確輸入 `[STRICT]`、`/verify-<Project_Key_Name>` 或明確要求驗收時觸發，且嚴禁連帶觸發其他技能。
 
 ---
 

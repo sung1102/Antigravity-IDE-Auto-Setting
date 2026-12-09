@@ -170,3 +170,20 @@ This file is strictly **APPEND ONLY**. Never reorder, delete, or rewrite histori
   - Added global router rule `rules/30-ui-auto-router.md` (`trigger: always_on` + natural-language Fast-Track / Mode A / B / C / Sleep routing) and 10th global skill `skills/auto-ui-architect/SKILL.md` with `references/design-matrix.md` (function-to-UI prototypes, 100-point audit rubric, and `DESIGN.md` SSOT template).
   - Enhanced `scripts/verify-repo.ps1` (multiline YAML scalar frontmatter parsing, Check 3 `references/` relative path verification, and Check 5 `rules/*.md` index enforcement) and `scripts/sync-config.sh` (fallback check covering `30-ui-auto-router.md` and recursive `skills/auto-ui-architect/references/design-matrix.md`).
   - Synced `skills/engineering-review-orchestrator/SKILL.md`, `skills/software-architecture-review/SKILL.md`, `GEMINI.md`, `README.md` (added Section 9), `docs/Architecture_and_Workflow.md` (added `Layer 2G` & Section 8), `docs/Feature_Map.md` (`F-10`), and `VerificationCoverageMatrix.md`.
+
+## [2026-12-09] Token Diet & High-Threshold Single-Intent Trigger Refactor (Modified Plan A)
+- **Base Commit**: `bd5cc76`
+- **Details**:
+  - Created Git safety backup branch `backup/Antigravity-IDE-Auto-Setting_20261209_133703`.
+  - Moved `Antigravity-IDE-Auto-Setting` repository index out of global `GEMINI.md` into `docs/Repo_Index.md`, slimming `GEMINI.md` to minimal user preferences plus a single pointer for self-maintenance.
+  - Switched `rules/30-ui-auto-router.md` from `trigger: always_on` to `trigger: manual` and refactored `rules/engineering-governance.md` into explicit Lite (default fast-path, no auto-skill loading or git/script execution) vs `[STRICT]` dual-mode without automatic escalation.
+  - Denoised all 10 `skills/*/SKILL.md` frontmatter `description` fields into concise 1–2 sentence single-intent/explicit-only triggers (removing generic auto-trigger keywords and cross-skill chaining).
+  - Updated `scripts/verify-repo.ps1` (Check 3/5/7 targeting `docs/Repo_Index.md`, `templates/ship-template.ps1`, and an `always_on <= 1200` char budget gate), added `templates/ship-template.ps1`, and synced `docs/Feature_Map.md`, `docs/Architecture_and_Workflow.md`, and `README.md`.
+
+## [2026-12-09] Cross-Domain Project Hygiene Templates & Audit Script
+- **Base Commit**: `bd5cc76`
+- **Details**:
+  - Added cross-domain `.antigravityignore` template library under `templates/ignore/` (`common.antigravityignore`, `csharp.antigravityignore`, `bcb.antigravityignore`, `rtl.antigravityignore`).
+  - Added `scripts/apply-project-hygiene.ps1` (default `-AuditOnly` read-only audit, `-Apply` to merge/create `.antigravityignore` and install `scripts/ship.ps1`) supporting `CSharp`, `BCB`, `RTL`, and `Firmware` profiles, checking `GEMINI.md <= 1200` chars, `.antigravityignore` coverage, project `SKILL.md` auto-trigger leftovers, and total always-on project rules budget.
+  - Upgraded `templates/project-onboarding-prompts.md` to enforce the dual-layer memory architecture (`GEMINI.md <= 1200` chars + `docs/Project_Index.md`), `.antigravityignore`, and verify gates, and updated `skills/verification-harness-builder/SKILL.md` & `resources/verify-skill-template.md`.
+  - Synced `scripts/verify-repo.ps1`, `docs/Repo_Index.md`, `README.md`, and `docs/Feature_Map.md` (`F-03`, `F-11`).

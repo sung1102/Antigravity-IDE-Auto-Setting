@@ -1,11 +1,11 @@
 ---
 name: release-packaging-and-changelog
-description: 軟體執行檔與 RTL/FPGA 燒錄檔之版本發布門檻、SW↔FW↔RTL 相容矩陣與雙向追溯、SHA256 校驗、發布套件打包與 Release Notes/Change_Log 自動紀錄技能。當準備發布版本、整理燒錄檔/執行檔、建立 Git Tag、產出更新日誌或盤點版本對應關係時自動調用。
+description: 版本發布打包、SW↔FW↔RTL 相容矩陣、SHA256 校驗與 Release Notes 生成技能。僅於使用者明確要求準備發版打包、建立發行包或呼叫 /release-packaging-and-changelog 時單獨觸發，嚴禁連帶觸發其他技能。
 ---
 
 # Release Packaging, Artifact Traceability & Changelog（版本發布打包、燒錄與執行檔追溯暨日誌生成技能）
 
-當使用者準備為**軟體專案（`.exe` / `.msi` / `.zip` / 安裝包）**、**韌體（`.hex` / `.bin` / `.elf`）**或**硬體 RTL/FPGA（`.bit` / `.mcs` / `.bin` / `.sof` / `.pof` / `.pdi` / `.ltx`）**發布版本、整理交付物、產出更新功能說明與版本對應紀錄時，自動調用本技能，確保「每個發布檔案都能反查確切 Git Commit、通過品質門檻、且絕不遺漏更新說明與硬軟韌相容邊界」。
+當使用者明確要求為**軟體專案（`.exe` / `.msi` / `.zip` / 安裝包）**、**韌體（`.hex` / `.bin` / `.elf`）**或**硬體 RTL/FPGA（`.bit` / `.mcs` / `.bin` / `.sof` / `.pof` / `.pdi` / `.ltx`）**準備發版打包與整理交付物時單獨啟用本技能，確保交付檔可追溯、通過品質門檻並產出相容矩陣與更新紀錄。
 
 ---
 

@@ -6,29 +6,27 @@
 
 ## 一、 系統總體分層架構
 
-本套件採用 **「全域長駐紅線 + 按需載入技能（Progressive Disclosure）+ 專案在地驗證槓桿」** 的四層架構：
+本套件採用 **「極簡全域紅線（Lite 預設）＋ 顯式 Strict 審查 ＋ 單一意圖按需載入技能（Progressive Disclosure）＋ 專案在地驗證槓桿」** 的四層架構：
 
 ```mermaid
 flowchart TD
-    L0["Layer 0: 常駐規則與記憶索引\nrules/engineering-governance.md + 30-ui-auto-router.md + GEMINI.md"] --> L1["Layer 1: 主控協調中樞\nskills/engineering-review-orchestrator/"]
+    L0["Layer 0: 極簡常駐層 (<= 1,200 字元)\nGEMINI.md + rules/engineering-governance.md (Lite/Strict)"] -->|"日常改碼: 預設 Lite 快車道"| LITE["直接最小修改 + 提供 1 行本地驗證指令"]
+    L0 -->|"[STRICT] / /skill / 明確要求嚴格審查"| L1["Layer 1: 主控協調中樞\nskills/engineering-review-orchestrator/"]
     L1 --> L2A["Layer 2A: 領域審查三柱\nsoftware / rtl / protocol"]
     L1 --> L2B["Layer 2B: 實測基準與 SSOT 同步\nobserved-baseline-and-ssot-sync"]
     L1 --> L2C["Layer 2C: 變更安全與回滾驗證\nchange-safety-and-verification"]
-    L1 --> L2D["Layer 2D: 驗證槓桿與錯誤硬化\nverification-harness-builder"]
-    L1 --> L2E["Layer 2E: 週期盤點與優化規劃\nweekly-project-review-and-roadmap"]
-    L1 --> L2F["Layer 2F: 發布打包與更新日誌\nrelease-packaging-and-changelog"]
-    L1 --> L2G["Layer 2G: 自動化專業 UI 對齊\nauto-ui-architect"]
+    L0 -->|"明確要求專項任務 (單獨觸發)"| L2D["Layer 2D: 專項技能 (不連鎖)\nverification-harness / weekly / release / auto-ui"]
     L2A --> L3["Layer 3: 專案在地驗證資產\ndocs/Feature_Map.md + .agents/skills/verify-<project>/"]
     L2D --> L3
-    L2C --> L4["Layer 4: 自動化硬性門檻\nscripts/verify + .githooks/pre-commit + .agents/hooks.json"]
+    L2C --> L4["Layer 4: 自動化硬性門檻\nscripts/verify + templates/ship-template.ps1 + .githooks/pre-commit"]
     L3 --> L4
 ```
 
 ### 各層職責邊界
-1. **Layer 0（常駐層）**：`rules/engineering-governance.md`（全域工程紅線）、`rules/30-ui-auto-router.md`（自然語言 UI 感應分流，非視覺任務自動休眠）與各專案 `GEMINI.md`（專案地圖索引）。刻意保持極度精簡，避免塞滿長篇大論稀釋模型注意力。
-2. **Layer 1（中樞層）**：`engineering-review-orchestrator` 讀取專案實證檔案（`*.sln`、`*.v`、`CMakeLists.txt`、`package.json` 等）自動判斷技術棧與工作模式（MODE），並按需調用專業技能。
-3. **Layer 2（專業與治理層）**：涵蓋領域審核（軟體 / RTL / 協定）、實測防漂移（Replicate-First + SSOT）、版本安全（Git-only 回滾 + Append-Only）與驗證槓桿建置。
-4. **Layer 3 & 4（專案落地與硬性攔截層）**：將規範具體轉化為每個專案可實跑的 `docs/Feature_Map.md`、`.agents/skills/verify-<project>/`、一鍵腳本與 Git / Agent Hook，用決定性工具輸出取代口頭承諾。
+1. **Layer 0（極簡常駐層）**：`GEMINI.md`（僅個人語言與最小修改偏好；本倉自身索引放 `docs/Repo_Index.md`）與 `rules/engineering-governance.md`（Lite 預設快車道 / `[STRICT]` 顯式閘道）。`rules/30-ui-auto-router.md` 採 `trigger: manual` 不佔常駐配額。
+2. **Layer 1（中樞層）**：`engineering-review-orchestrator` 僅於 `[STRICT]`、`/engineering-review-orchestrator` 或明確要求嚴格／深度審查時載入，禁止在日常小修中自動展開。
+3. **Layer 2（專業與專項層）**：領域審查與 `change-safety` / `observed-baseline` 僅於 `[STRICT]` 或明確審查時按需參考；`auto-ui-architect`、`verification-harness-builder`、`weekly-project-review-and-roadmap`、`release-packaging-and-changelog` 僅於明確要求對應專項任務時單獨觸發，禁止連鎖呼叫。
+4. **Layer 3 & 4（專案落地與本地收尾層）**：透過 `docs/Feature_Map.md`、`.agents/skills/verify-<project>/`、本地 `ship.ps1`（`templates/ship-template.ps1`）與 Git Pre-Commit Hook 進行決定性檢查，省下 AI 終端機收尾往返。
 
 ---
 
@@ -122,8 +120,8 @@ flowchart LR
 
 ---
 
-## 八、 UI 自動感應與專業風格對齊流程（`auto-ui-architect`）
+## 八、 UI 評估與專業風格對齊流程（`auto-ui-architect`，手動單獨觸發）
 
-當任務涉及網頁、PWA、桌面或 App 視覺介面時，Layer 0 的 `rules/30-ui-auto-router.md` 會依使用者自然語言自動判斷介入強度並調用 `auto-ui-architect`（純後端／韌體／CLI 任務則自動休眠，不建立 `DESIGN.md`）：
-1. **環境與模式自動分流（Fast-Track / 模式 A / B / C）**：局部樣式微調走 Fast-Track 直接對齊現有 Token；整頁美化觸發模式 A（5 維度 100 分診斷 → 修正 → 複評達 85 分以上）；新增功能頁走模式 B 繼承 `DESIGN.md`；新專案依功能自動匹配設計原型並生成 `DESIGN.md`（模式 C）。
-2. **邏輯凍結護欄與領域協作**：涉及「功能邏輯 + 視覺實作」混合任務時，由 `software-architecture-review` 先確保資料流、狀態管理與 API 契約正確，`auto-ui-architect` 僅接管版面、CSS/Tailwind 樣式、Design Tokens 與互動狀態，嚴禁改動既有 DOM ID、事件綁定與商業邏輯。
+為避免日常修改桌面 XAML 綁定或非前端專案誤觸發，Layer 0 的 `rules/30-ui-auto-router.md` 已設為 `trigger: manual`。僅當使用者明確要求介面美化翻新或呼叫 `/auto-ui-architect` 時才單獨執行（嚴禁連帶觸發其他技能）：
+1. **環境與模式分流（Fast-Track / 模式 A / B / C）**：局部樣式微調走 Fast-Track 直接對齊現有 Token；整頁美化觸發模式 A（5 維度 100 分診斷 → 修正 → 複評達 85 分以上）；新增功能頁走模式 B 繼承 `DESIGN.md`；新專案依功能自動匹配設計原型並生成 `DESIGN.md`（模式 C）。
+2. **邏輯凍結護欄**：僅接管版面、CSS/Tailwind 樣式、Design Tokens 與互動狀態，嚴禁改動既有 DOM ID、事件綁定與商業邏輯。

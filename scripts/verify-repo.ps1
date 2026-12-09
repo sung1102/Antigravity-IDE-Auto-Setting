@@ -255,6 +255,7 @@ Add-CheckResult -Name 'Skills Schema' -Passed ($skillErrors.Count -eq 0) -Detail
 
 # 3. Relative Resource & Cross-Skill Link Integrity Check
 $geminiPath = Join-Path $RepoRoot 'GEMINI.md'
+$repoIndexPath = Join-Path $RepoRoot 'docs\Repo_Index.md'
 $readmePath = Join-Path $RepoRoot 'README.md'
 $linkErrors = @()
 $checkedLinks = 0
@@ -264,17 +265,17 @@ foreach ($sd in ($skillDirs + $localSkillDirs)) {
     $skillMd = Join-Path $sd.FullName 'SKILL.md'
     if (Test-Path $skillMd) { $filesToScan += Get-Item $skillMd }
 }
-foreach ($rootDoc in @('GEMINI.md', 'README.md', 'docs\Feature_Map.md', 'docs\Architecture_and_Workflow.md')) {
+foreach ($rootDoc in @('GEMINI.md', 'README.md', 'docs\Repo_Index.md', 'docs\Feature_Map.md', 'docs\Architecture_and_Workflow.md')) {
     $p = Join-Path $RepoRoot $rootDoc
     if (Test-Path $p) { $filesToScan += Get-Item $p }
 }
 
 foreach ($f in $filesToScan) {
     $lines = Read-Utf8Lines -Path $f.FullName
-    $isGeminiRoot = ($f.FullName -eq $geminiPath)
+    $isIndexDoc = ($f.FullName -eq $geminiPath -or $f.FullName -eq $repoIndexPath)
     foreach ($line in $lines) {
         $rowSkillDir = $null
-        if ($isGeminiRoot -and $line -match '`(skills/[A-Za-z0-9_-]+)/?`') {
+        if ($isIndexDoc -and $line -match '`(skills/[A-Za-z0-9_-]+)/?`') {
             $rowSkillDir = Join-Path $RepoRoot ($Matches[1] -replace '/', [System.IO.Path]::DirectorySeparatorChar)
         }
         $rxMatches = [regex]::Matches($line, $pattern)
@@ -288,7 +289,7 @@ foreach ($f in $filesToScan) {
                 $baseDir = $f.DirectoryName
             }
             elseif ($rel.StartsWith('resources/') -or $rel.StartsWith('references/')) {
-                if ($isGeminiRoot -and $null -ne $rowSkillDir) {
+                if ($isIndexDoc -and $null -ne $rowSkillDir) {
                     $baseDir = $rowSkillDir
                 }
                 else {
@@ -296,10 +297,10 @@ foreach ($f in $filesToScan) {
                 }
             }
             elseif ($rel.StartsWith('scripts/')) {
-                if ($isGeminiRoot -and $null -ne $rowSkillDir -and (Test-Path (Join-Path $rowSkillDir ($rel -replace '/', [System.IO.Path]::DirectorySeparatorChar)))) {
+                if ($isIndexDoc -and $null -ne $rowSkillDir -and (Test-Path (Join-Path $rowSkillDir ($rel -replace '/', [System.IO.Path]::DirectorySeparatorChar)))) {
                     $baseDir = $rowSkillDir
                 }
-                elseif ((-not $isGeminiRoot) -and (Test-Path (Join-Path $f.DirectoryName ($rel -replace '/', [System.IO.Path]::DirectorySeparatorChar)))) {
+                elseif ((-not $isIndexDoc) -and (Test-Path (Join-Path $f.DirectoryName ($rel -replace '/', [System.IO.Path]::DirectorySeparatorChar)))) {
                     $baseDir = $f.DirectoryName
                 }
                 else {
@@ -340,14 +341,14 @@ foreach ($mf in $mdFiles) {
 }
 Add-CheckResult -Name 'Markdown Fences' -Passed ($fenceErrors.Count -eq 0) -Detail $(if ($fenceErrors.Count -eq 0) { "$($mdFiles.Count) markdown file(s) have balanced fences" } else { $fenceErrors -join '; ' })
 
-# 5. SSOT Index Synchronization (GEMINI.md & README.md vs skills/ & scripts/)
+# 5. SSOT Index Synchronization (docs/Repo_Index.md & README.md vs skills/ & scripts/)
 $indexErrors = @()
-$geminiText = if (Test-Path $geminiPath) { [System.IO.File]::ReadAllText($geminiPath, [System.Text.Encoding]::UTF8) } else { '' }
+$repoIndexText = if (Test-Path $repoIndexPath) { [System.IO.File]::ReadAllText($repoIndexPath, [System.Text.Encoding]::UTF8) } else { '' }
 $readmeText = if (Test-Path $readmePath) { [System.IO.File]::ReadAllText($readmePath, [System.Text.Encoding]::UTF8) } else { '' }
 
 foreach ($sd in $skillDirs) {
-    if ($geminiText -notmatch [regex]::Escape($sd.Name)) {
-        $indexErrors += "GEMINI.md missing skill '$($sd.Name)'"
+    if ($repoIndexText -notmatch [regex]::Escape($sd.Name)) {
+        $indexErrors += "docs/Repo_Index.md missing skill '$($sd.Name)'"
     }
     if ($readmeText -notmatch [regex]::Escape($sd.Name)) {
         $indexErrors += "README.md missing skill '$($sd.Name)'"
@@ -355,38 +356,38 @@ foreach ($sd in $skillDirs) {
 }
 foreach ($rf in $ruleFiles) {
     $rEsc = [regex]::Escape($rf.Name)
-    if ($geminiText -notmatch $rEsc) {
-        $indexErrors += "GEMINI.md missing rule '$($rf.Name)'"
+    if ($repoIndexText -notmatch $rEsc) {
+        $indexErrors += "docs/Repo_Index.md missing rule '$($rf.Name)'"
     }
     if ($readmeText -notmatch $rEsc) {
         $indexErrors += "README.md missing rule '$($rf.Name)'"
     }
 }
-foreach ($assetName in @('verify-repo.ps1', 'sync-config.ps1', 'sync-config.sh')) {
+foreach ($assetName in @('verify-repo.ps1', 'sync-config.ps1', 'sync-config.sh', 'apply-project-hygiene.ps1')) {
     $scriptPath = Join-Path $RepoRoot "scripts\$assetName"
     if (Test-Path $scriptPath) {
         $esc = [regex]::Escape($assetName)
-        if ($geminiText -notmatch $esc) {
-            $indexErrors += "GEMINI.md missing scripts/$assetName"
+        if ($repoIndexText -notmatch $esc) {
+            $indexErrors += "docs/Repo_Index.md missing scripts/$assetName"
         }
         if ($readmeText -notmatch $esc) {
             $indexErrors += "README.md missing scripts/$assetName"
         }
     }
 }
-$requiredAssets = @('Feature_Map\.md', 'Architecture_and_Workflow\.md', 'pre-commit', '\.gitattributes')
+$requiredAssets = @('Repo_Index\.md', 'Feature_Map\.md', 'Architecture_and_Workflow\.md', 'ship-template\.ps1', 'common\.antigravityignore', 'pre-commit', '\.gitattributes')
 foreach ($lsd in $localSkillDirs) {
     $requiredAssets += [regex]::Escape($lsd.Name)
 }
 foreach ($assetPattern in $requiredAssets) {
-    if ($geminiText -notmatch $assetPattern) {
-        $indexErrors += "GEMINI.md missing reference matching '$assetPattern'"
+    if ($repoIndexText -notmatch $assetPattern) {
+        $indexErrors += "docs/Repo_Index.md missing reference matching '$assetPattern'"
     }
     if ($readmeText -notmatch $assetPattern) {
         $indexErrors += "README.md missing reference matching '$assetPattern'"
     }
 }
-Add-CheckResult -Name 'SSOT Index Sync' -Passed ($indexErrors.Count -eq 0) -Detail $(if ($indexErrors.Count -eq 0) { "GEMINI.md and README.md cover all $($skillDirs.Count) global skills, $($localSkillDirs.Count) local verify skill(s), docs, .gitattributes, pre-commit, and scripts" } else { $indexErrors -join '; ' })
+Add-CheckResult -Name 'SSOT Index Sync' -Passed ($indexErrors.Count -eq 0) -Detail $(if ($indexErrors.Count -eq 0) { "docs/Repo_Index.md and README.md cover all $($skillDirs.Count) global skills, $($localSkillDirs.Count) local verify skill(s), docs, templates, .gitattributes, pre-commit, and scripts" } else { $indexErrors -join '; ' })
 
 # 6. Change_Log.md Append-Only Invariant Check
 $changeLogPath = Join-Path $RepoRoot 'Change_Log.md'
@@ -430,18 +431,27 @@ else {
     }
 }
 
-# 7. Self-Dogfooding & Readme Drift Gate
+# 7. Self-Dogfooding, Token-Budget & Drift Gate
 $dogfoodErrors = @()
 $featureMapPath = Join-Path $RepoRoot 'docs\Feature_Map.md'
 $archGuidePath = Join-Path $RepoRoot 'docs\Architecture_and_Workflow.md'
+$shipTplPath = Join-Path $RepoRoot 'templates\ship-template.ps1'
+$hygienePsPath = Join-Path $RepoRoot 'scripts\apply-project-hygiene.ps1'
+$ignoreTplDir = Join-Path $RepoRoot 'templates\ignore'
 $preCommitHook = Join-Path $RepoRoot '.githooks\pre-commit'
 $gitAttrsPath = Join-Path $RepoRoot '.gitattributes'
 $syncPsPath = Join-Path $RepoRoot 'scripts\sync-config.ps1'
 $syncShPath = Join-Path $RepoRoot 'scripts\sync-config.sh'
 $verifyLocalSkills = @($localSkillDirs | Where-Object { $_.Name -like 'verify-*' })
 
+if (-not (Test-Path $repoIndexPath)) { $dogfoodErrors += 'Missing docs/Repo_Index.md' }
 if (-not (Test-Path $featureMapPath)) { $dogfoodErrors += 'Missing docs/Feature_Map.md' }
 if (-not (Test-Path $archGuidePath)) { $dogfoodErrors += 'Missing docs/Architecture_and_Workflow.md' }
+if (-not (Test-Path $shipTplPath)) { $dogfoodErrors += 'Missing templates/ship-template.ps1' }
+if (-not (Test-Path $hygienePsPath)) { $dogfoodErrors += 'Missing scripts/apply-project-hygiene.ps1' }
+foreach ($igName in @('common.antigravityignore', 'csharp.antigravityignore', 'bcb.antigravityignore', 'rtl.antigravityignore')) {
+    if (-not (Test-Path (Join-Path $ignoreTplDir $igName))) { $dogfoodErrors += "Missing templates/ignore/$igName" }
+}
 if ($verifyLocalSkills.Count -eq 0) { $dogfoodErrors += 'Missing .agents/skills/verify-* skill' }
 if (-not (Test-Path $preCommitHook)) { $dogfoodErrors += 'Missing .githooks/pre-commit' }
 if (-not (Test-Path $gitAttrsPath)) { $dogfoodErrors += 'Missing .gitattributes' }
@@ -450,7 +460,22 @@ if (-not (Test-Path $syncShPath)) { $dogfoodErrors += 'Missing scripts/sync-conf
 if ($readmeText -match '01~03') {
     $dogfoodErrors += "README.md contains stale '01~03' reference (expected 01~04 + Feature_Map)"
 }
-Add-CheckResult -Name 'Dogfooding & Drift Gate' -Passed ($dogfoodErrors.Count -eq 0) -Detail $(if ($dogfoodErrors.Count -eq 0) { 'Self-dogfooding assets, .gitattributes, Architecture guide, and README drift check all pass' } else { $dogfoodErrors -join '; ' })
+# Guard against accidental bloat of always-on global rules (GEMINI.md + always_on rules <= 1200 chars)
+$alwaysOnChars = 0
+if (Test-Path $geminiPath) {
+    $alwaysOnChars += ([System.IO.File]::ReadAllText($geminiPath, [System.Text.Encoding]::UTF8)).Length
+}
+foreach ($rf in $ruleFiles) {
+    $rLines = Read-Utf8Lines -Path $rf.FullName
+    $rFm = Get-FrontmatterBlock -Lines $rLines
+    if ($null -ne $rFm -and $rFm.ContainsKey('trigger') -and $rFm['trigger'] -eq 'always_on') {
+        $alwaysOnChars += ([System.IO.File]::ReadAllText($rf.FullName, [System.Text.Encoding]::UTF8)).Length
+    }
+}
+if ($alwaysOnChars -gt 1200) {
+    $dogfoodErrors += "Always-on GEMINI.md + rules exceed 1200 chars ($alwaysOnChars chars)"
+}
+Add-CheckResult -Name 'Dogfooding & Drift Gate' -Passed ($dogfoodErrors.Count -eq 0) -Detail $(if ($dogfoodErrors.Count -eq 0) { "Self-dogfooding assets, always-on budget ($alwaysOnChars/1200 chars), .gitattributes, Architecture guide, and README drift check all pass" } else { $dogfoodErrors -join '; ' })
 
 Write-Host ''
 Write-Host "Summary: $($script:ChecksPassed)/$($script:ChecksRun) checks passed." -ForegroundColor $(if ($script:Failures.Count -eq 0) { 'Green' } else { 'Red' })

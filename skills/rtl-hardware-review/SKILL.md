@@ -1,6 +1,6 @@
 ---
 name: rtl-hardware-review
-description: 硬體與 RTL 工程審核技能。適用於 Verilog、SystemVerilog、VHDL、FPGA（Xilinx Vivado/Intel Quartus 等）、ASIC、硬體模組、Testbench 與時序約束（SDC/XDC）的時脈域 CDC、Reset、握手協定、FIFO、狀態機 FSM、位寬與合成時序審查。
+description: RTL 與硬體時序工程審核清單。僅於使用者明確輸入 [STRICT]、/rtl-hardware-review，或明確要求進行 RTL／時脈／CDC 架構審查時使用；日常小改動禁止觸發。
 ---
 
 # RTL & Hardware Review（RTL 與硬體工程審核技能）

@@ -1,0 +1,35 @@
+# FPGA / RTL (Vivado / Quartus / Simulation) Ignore Rules
+# Vivado
+*.runs/
+*.cache/
+*.hw/
+*.ip_user_files/
+*.sim/
+*.gen/
+.Xil/
+xsim.dir/
+*.dcp
+*.bit
+*.mcs
+*.prm
+*.ltx
+*.jou
+*.str
+
+# Quartus
+db/
+incremental_db/
+output_files/
+simulation/
+greybox_tmp/
+*.sof
+*.pof
+*.jic
+*.rbf
+
+# Waveforms & Reports
+*.vcd
+*.fsdb
+*.wlf
+*.wdb
+*.rpt

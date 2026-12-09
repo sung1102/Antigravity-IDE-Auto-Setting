@@ -1,16 +1,11 @@
 ---
 name: auto-ui-architect
-description: >
-  自動化專業 UI/UX 設計、美學評估與設計系統對齊技能。
-  【自動觸發時機 USE WHEN】使用者以自然語言要求：改善/美化/翻新現有介面、覺得畫面太醜或太像工程師/AI模板、
-  調整排版留白與配色對比、在現有專案新增頁面/元件並維持風格一致、或依專案功能說明從零定義專業 UI（含網頁、PWA、儀表板、後台、前端元件）。
-  Keywords: UI, UX, CSS, Tailwind, layout, redesign, polish, ugly, spacing, color, theme, dark mode, responsive, RWD, DESIGN.md, 美化, 介面, 排版, 變好看, 變專業, 風格統一, 新增頁面, 新專案畫面.
-  【禁止觸發 DO NOT USE WHEN】純後端邏輯、資料庫、韌體/驅動、CLI 腳本、演算法除錯，或未涉及任何視覺畫面修改的純程式重構任務。
+description: 專業 UI/UX 設計評估與 DESIGN.md 對齊技能。僅於使用者明確要求進行介面美化翻新、視覺風格定調，或明確呼叫 /auto-ui-architect 時單獨觸發；嚴禁連帶觸發其他技能。
 ---
 
-# Auto UI Architect（自動化專業 UI 評估與對齊技能書）
+# Auto UI Architect（專業 UI 評估與對齊技能書）
 
-在執行任何前端介面修改或新建任務前，必須先讀取同目錄下的 `references/design-matrix.md`，並依專案現況自動判斷介入等級，**不需等待使用者指定模式編號**。
+僅於使用者明確要求介面美化翻新或呼叫 `/auto-ui-architect` 時執行；開始修改前先讀取同目錄下的 `references/design-matrix.md`，並嚴禁連帶觸發其他無關技能。
 
 ---
 

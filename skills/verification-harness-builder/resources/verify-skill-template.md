@@ -1,6 +1,6 @@
 ---
 name: verify-XXXX_專案名稱
-description: XXXX_專案名稱 的專案級實執行驗證技能（Verification Lever）。在執行 IMPLEMENT 後驗收或 VERIFY_ONLY 時載入，確保透過真實執行、模擬或重播取得硬證據，嚴禁僅憑編譯成功宣告 PASS。
+description: XXXX_專案名稱 的專案級驗證槓桿規範。僅於使用者明確輸入 [STRICT]、/verify-XXXX_專案名稱，或明確要求完整驗收測試時單獨觸發；日常小改動禁止觸發。
 ---
 
 # Verify XXXX_專案名稱（專案專屬驗證槓桿）
@@ -13,9 +13,11 @@ description: XXXX_專案名稱 的專案級實執行驗證技能（Verification 
 
 ## 2. 分級驗證階梯 (Tiered Verification Ladder)
 
-### Stage A — 低成本靜態門檻（每次修改後必跑）
+### Stage A — 低成本靜態與防耗能衛生門檻（每次修改後必跑）
 ```powershell
-# 放入實際執行的 Lint / 編譯嚴格檢查命令，例如：
+# 1. 檢查專案 GEMINI.md <= 1200 字元、.antigravityignore 存在與技能防誤觸
+powershell -ExecutionPolicy Bypass -File "$HOME\.gemini\config\scripts\apply-project-hygiene.ps1" -ProjectRoot . -AuditOnly
+# 2. 放入實際執行的 Lint / 編譯嚴格檢查命令，例如：
 # dotnet build --no-restore -p:TreatWarningsAsErrors=true
 # verilator --lint-only -Wall rtl/top.sv
 ```

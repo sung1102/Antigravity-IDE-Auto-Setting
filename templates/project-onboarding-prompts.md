@@ -22,12 +22,14 @@
 
 【請依序執行以下流程】
 0. （前置確認）確認本機 ~/.gemini/config 已同步至最新 V2 技能庫（若落後遠端請先提醒執行 sync-config.ps1 / sync-config.sh）。
-1. 在本機專案目錄執行 git init，依技術棧自動建立標準 .gitignore。
+1. 在本機專案目錄執行 git init，依技術棧自動建立標準 .gitignore，並套用雙層防耗能衛生機制：
+   powershell -ExecutionPolicy Bypass -File "$HOME\.gemini\config\scripts\apply-project-hygiene.ps1" -ProjectRoot . -Profiles XXXX_技術棧Profile(CSharp|BCB|RTL|Firmware) -Apply
+   （產生 .antigravityignore 與本機一鍵收尾 scripts/ship.ps1）。
 2. 建立專案骨幹、README.md、Change_Log.md（初始化第一筆記錄）、docs/Feature_Map.md 與 VerificationCoverageMatrix.md。
-3. 建立專案記憶索引檔 GEMINI.md：
-   - 記錄專案目標、核心架構邊界與紅線保護規則。
-   - 確立三級事實基準優先序（Tier 1 實測與線上原始碼 > Tier 2 同步規格 > Tier 3 歷史封存），並標明後續 AI 優先讀取之文件索引。
-   - 依 `verification-harness-builder` 規範於 `.agents/skills/verify-XXXX_專案名稱/` 建立專案專屬可執行驗證技能，並於專案內建置一鍵自動化驗證槓桿（例如 scripts/verify 或 Makefile verify target）與嚴格編譯/Lint 門檻。
+3. 建立「雙層記憶架構」：
+   - 完整模組導覽地圖、核心架構邊界與三級事實基準（Tier 1 > Tier 2 > Tier 3）寫入 docs/Project_Index.md。
+   - 根目錄 GEMINI.md 強制精簡至 <= 1200 字元（僅留專案目標、核心紅線與「需要查架構時先讀 docs/Project_Index.md」之指標）。
+   - 依 `verification-harness-builder` 規範於 `.agents/skills/verify-XXXX_專案名稱/` 建立專案專屬驗證技能（description 禁含泛用自動觸發字眼），並於專案 scripts/verify.ps1 加入「GEMINI.md <= 1200 字元」與「.antigravityignore 存在」門檻。
 4. 建立初始專案骨幹與 Hello World / Loopback 驗證結構，實跑自動化驗證槓桿完成 Stage 1 驗證。
 5. 綁定同名 GitHub 遠端私人倉庫並執行首次推送：
    git add .
@@ -59,15 +61,17 @@
 【請依序執行以下流程】
 0. （前置確認）確認本機 ~/.gemini/config 已同步至最新 V2 技能庫（若落後遠端請先提醒執行 sync-config.ps1 / sync-config.sh）。
 1. 檢查本機 Git 狀態。若尚未建立 Git，先建立適當的 .gitignore（排除暫存與編譯垃圾），執行 git init 並 commit 作為原始基準版本（Baseline）；絕不額外複製整包實體備份資料夾。
-2. 掃描大型暫存檔（編譯暫存、波形、.runs、bin/obj），確認 .gitignore 完整防護。
+2. 掃描大型暫存檔（編譯暫存、波形、.runs、bin/obj），確認 .gitignore 完整防護，並套用 .antigravityignore 與本機 ship.ps1：
+   powershell -ExecutionPolicy Bypass -File "$HOME\.gemini\config\scripts\apply-project-hygiene.ps1" -ProjectRoot . -Profiles XXXX_技術棧Profile(CSharp|BCB|RTL|Firmware) -Apply
 3. 執行 MODE: TRACE_ONLY 深度分析（調用 software/rtl/protocol 審核技能），生成下列文件：
    - docs/01_Hardware_RTL_Architecture.md：模組階層、Clock/Reset、FSM 與資料流（若無 RTL 則略過）。
    - docs/02_Software_Architecture.md：UI/業務呼叫鏈、核心模組、通訊包裝層。
    - docs/03_Protocol_and_Register_Map.md：封包格式、Length 定義、暫存器對照表。
    - docs/04_Feature_and_Verification_Map.md：行為級 Feature Map（如何建置、觸發核心功能、預期硬證據與已知地雷）。
-4. 在專案根目錄建立/維護治理文件：
-   - 建立 GEMINI.md 專案記憶索引：摘要系統架構、通訊參數、三級事實基準優先序（Tier 1>2>3）與紅線指示（強制先讀 docs/ 不全盤盲掃，實測控制必須先 100% 仿照再變通）。
-   - 依 `verification-harness-builder` 建立 `.agents/skills/verify-XXXX_舊專案名稱/SKILL.md` 驗證技能骨架（盤點現有測試／模擬／重播指令）。
+   - docs/Project_Index.md：完整專案導覽地圖、通訊參數與實測基準索引。
+4. 在專案根目錄建立/維護「雙層記憶架構」與治理文件：
+   - 根目錄 GEMINI.md 強制精簡至 <= 1200 字元：僅摘要核心紅線（Tier 1>2>3、實測先 100% 仿照再變通）與「詳細架構先讀 docs/Project_Index.md 與 docs/01~04」之單行指標，嚴禁將長篇架構表塞入 GEMINI.md。
+   - 依 `verification-harness-builder` 建立 `.agents/skills/verify-XXXX_舊專案名稱/SKILL.md`（description 禁含泛用自動觸發字眼），並於 scripts/verify.ps1 納入「GEMINI.md <= 1200 字元」與「.antigravityignore 存在」門檻。
    - 建立或追加 Change_Log.md（Append-Only 原則）：
      * 若舊專案無此檔：新建並寫入第一筆「[YYYY-MM-DD] 專案轉移納管至 GitHub，完成 FPGA/軟體/通訊架構基準文件分析」。
      * 若舊專案已有此檔：保留全部歷史紀錄，僅在最末尾追加本次納管紀錄。
@@ -102,10 +106,12 @@
 2. 建立升級安全備份標籤：
    - Windows PowerShell：`git tag "backup/pre-governance-upgrade-$(Get-Date -Format 'yyyyMMdd_HHmmss')"`
    - macOS / Linux Bash：`git tag "backup/pre-governance-upgrade-$(date +%Y%m%d_%H%M%S)"`
-3. 檢視並升級專案治理文件：
-   - 檢查/新建 GEMINI.md：整合全域工程審核規則（強制 MODE 標記、TRACE_ONLY 優先、真實證據分級、實測 100% 仿照優先與 Tier 1>2>3 事實基準優先序），並建立專案關鍵模組導覽地圖。
-   - 若專案已有歷史實測經驗或反直覺硬體時序，於 `.agents/skills/` 建立專案專屬技能並執行一次過時文件/複本同步掃描（清理或標註 `[DEPRECATED]`）。
-   - 依 `verification-harness-builder` 建立 `docs/Feature_Map.md`、`.agents/skills/verify-XXXX_專案名稱/SKILL.md` 與一鍵可執行驗證腳本，並盤點 1~3 項歷史高頻錯誤轉換為靜態檢查或回歸測試（禁止只增加文字警告）。
+3. 檢視並升級專案治理文件（採雙層記憶與防耗能規範）：
+   - 套用防耗能衛生檢查與初始化（補充 .antigravityignore 與 scripts/ship.ps1）：
+     powershell -ExecutionPolicy Bypass -File "$HOME\.gemini\config\scripts\apply-project-hygiene.ps1" -ProjectRoot . -Profiles XXXX_技術棧Profile(CSharp|BCB|RTL|Firmware) -Apply
+   - 升級為「雙層記憶架構」：將既有冗長模組導覽地圖與架構細節移入 docs/Project_Index.md；根目錄 GEMINI.md 強制精簡至 <= 1200 字元（僅留核心紅線與 Tier 1>2>3 規則，並指向 docs/Project_Index.md）。
+   - 若專案已有歷史實測經驗或反直覺硬體時序，於 `.agents/skills/` 建立專案專屬技能並執行一次過時文件/複本同步掃描（清理或標註 `[DEPRECATED]`），同時確保所有專案 SKILL.md 之 description 不含「強制調用 / 自動觸發 / 自動調用」等泛用字眼。
+   - 依 `verification-harness-builder` 建立 `docs/Feature_Map.md`、`.agents/skills/verify-XXXX_專案名稱/SKILL.md` 與一鍵可執行驗證腳本（納入「GEMINI.md <= 1200 字元」與「.antigravityignore 存在」門檻），並盤點 1~3 項歷史高頻錯誤轉換為靜態檢查或回歸測試（禁止只增加文字警告）。
    - 檢查/建立 Change_Log.md：確保符合「APPEND ONLY（僅限末尾追加）」原則，記錄本次規範升級。
    - 檢查/建立 VerificationCoverageMatrix.md：依現有測試與驗證項目建立矩陣骨幹（未實跑者標記 NOT RUN）。
 4. 檢查遠端倉庫與分支命名是否符合「專案名稱 1 對 1 同名映射」規範。

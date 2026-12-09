@@ -1,0 +1,14 @@
+# C# / .NET / WPF / Protocol Analyzer Ignore Rules
+bin/
+obj/
+.vs/
+packages/
+TestResults/
+*.user
+*.suo
+*.pdb
+*.dll
+*.exe
+*.edpcap
+*.tlcap
+*.bin

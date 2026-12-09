@@ -1,6 +1,6 @@
 ---
 name: protocol-stack-contract-review
-description: 通訊協定與跨層契約審核技能。適用於 TL/AL/HAL 分層架構、USB（如 FTDI FT601Q 等）、PCIe、UART、I2C、SPI、Ethernet、DisplayPort/eDP AUX、MIPI DSI、自訂封包格式、FPGA Register Access、韌體通訊、分片重組（Fragmentation/Reassembly）與軟硬體整合審查。
+description: 通訊協定分層、封包對齊與暫存器契約審核清單。僅於使用者明確輸入 [STRICT]、/protocol-stack-contract-review，或明確要求進行協定對齊檢查時使用；日常小改動禁止觸發。
 ---
 
 # Protocol Stack & Cross-Layer Contract Review（通訊協定契約審核技能）

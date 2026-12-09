@@ -1,0 +1,13 @@
+# Common Antigravity Ignore Rules (All Projects)
+.git/
+backup/
+Change_Log.md
+*.log
+*.csv
+*.tmp
+*.bak
+*.zip
+*.7z
+*.png
+*.jpg
+*.pdf

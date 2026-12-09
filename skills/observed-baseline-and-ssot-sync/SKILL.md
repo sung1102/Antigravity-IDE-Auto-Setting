@@ -1,6 +1,6 @@
 ---
 name: observed-baseline-and-ssot-sync
-description: 實測基準原樣仿照、禁止擅自增刪控制流程、可疑點先提報與單一事實基準（SSOT）回溯同步技能。適用於邏輯分析儀（LA）、示波器、封包抓包（Sniffer）、逆向工程、硬體實機時序控制，以及跨多輪修正後之文件／組態／複本防漂移治理。
+description: 實測波形原樣仿照與單一事實基準（SSOT）回溯同步規範。僅於使用者明確輸入 [STRICT]、/observed-baseline-and-ssot-sync，或明確要求實測抓包對齊／SSOT 同步檢查時使用；日常小改動禁止觸發。
 ---
 
 # Observed Baseline Replication & SSOT Retroactive Sync（實測原樣仿照與單一事實基準回溯同步技能）

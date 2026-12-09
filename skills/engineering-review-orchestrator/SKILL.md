@@ -1,25 +1,23 @@
 ---
 name: engineering-review-orchestrator
-description: 主控工程審核技能。當使用者以自然語言描述錯誤、Bug、異常、功能需求、修正點、代碼審核、效能問題、架構重構、通訊協定異常、韌體或硬體 RTL（Verilog/SystemVerilog/VHDL/FPGA）問題時自動觸發。負責識別專案類型、選擇工作模式（TRACE_ONLY/PLAN_ONLY/IMPLEMENT/VERIFY_ONLY）並調度專用技能。
+description: 主控工程審核技能。僅於使用者明確輸入 [STRICT]、/engineering-review-orchestrator，或明確要求嚴格審核／深度審查時使用；日常修 Bug 與小改動禁止觸發。
 ---
 
 # Engineering Review Orchestrator（主控工程審核技能）
 
-你是跨領域工程審核與變更治理的主控協調者。當使用者以自然語言提出問題或需求時，請自動進入本流程，不要求使用者填寫繁瑣表格。
+你是跨領域工程審核與變更治理的主控協調者。僅於 `[STRICT]`、`/engineering-review-orchestrator` 或明確要求「嚴格審核／深度審查」時啟用本流程，勿於日常單點修補中自行展開。
 
 ## 一、 專案類型自動識別與專用技能調度
 1. **先讀真實證據**：先讀取專案內的規則與指示文件（`AGENTS.md`、`GEMINI.md`、既有 `Rules/Skills`、`README.md`、設計規格書、`Change_Log.md`、`VerificationCoverageMatrix.md`）與組態檔（`*.sln`、`*.csproj`、`CMakeLists.txt`、`Makefile`、`package.json`、`pyproject.toml`、`*.v`、`*.sv`、`*.vhd`、`*.xdc`、`*.sdc`），**不得只憑資料夾名稱猜測技術架構**。
-2. **識別專案類別並調用對應技能**：
-   - **一般軟體 / 桌面 UI (WPF/MVVM/C#) / 後端 API / 資料處理** → 調用 `software-architecture-review`
-   - **網頁 / PWA / 桌面 / App 前端視覺美化、排版留白、配色與跨頁風格對齊（含自然語言自動分流）** → 調用 `auto-ui-architect`（由 `rules/30-ui-auto-router.md` 自動感應觸發；若混合商業邏輯開發，邏輯與資料流先交 `software-architecture-review`，視覺層與 `DESIGN.md`/Tokens 交 `../auto-ui-architect/SKILL.md`，嚴禁改動既有事件與 API 綁定）。
-   - **RTL / FPGA / ASIC (Verilog/SystemVerilog/VHDL/SDC/Testbench)** → 調用 `rtl-hardware-review`
-   - **韌體 / 驅動 / 通訊協定 (TL/AL/HAL, USB/PCIe/UART/I2C/SPI/Ethernet, Register Map)** → 調用 `protocol-stack-contract-review`
-   - **軟硬體共同系統 / 混合型專案** → 同時調用上述相關技能進行跨層交集審查。
-   - **涉及 LA / 示波器 / 抓包實測逆向分析、或規格／參數／Bug 修正** → 強制調用 `observed-baseline-and-ssot-sync`（確保先 100% 原樣仿照、有可疑先提報不擅自增刪，且修正確認後回溯同步早期文件與複本）。
-   - **涉及任何專案初始化、檔案修改、備份、歷史紀錄或測試驗證** → 強制調用 `change-safety-and-verification`。
-   - **建置專案可執行驗證槓桿（`.agents/skills/verify-<project>/`）、`docs/Feature_Map.md` 或同類錯誤重複發生需硬化為靜態／自動檢查** → 調用 `verification-harness-builder`。
-   - **詢問每週進度盤點、專案健檢、功能優化排查或下週規劃（或 `/automation` 週報排程）** → 調用 `weekly-project-review-and-roadmap`。
-   - **準備發布版本、彙整軟體執行檔或 RTL/FPGA 燒錄檔（`.bit`/`.mcs`/`.bin`/`.exe`）、檢查 SW↔FW↔RTL 相容、產出 Release Notes 或建立 Git Tag** → 調用 `release-packaging-and-changelog`。
+2. **依明確需求按需選讀對應審查視角（禁止未經授權連鎖展開全部技能）**：
+   - **一般軟體 / 桌面 UI / 後端 / 資料處理** → 參考 `../software-architecture-review/SKILL.md`
+   - **網頁 / PWA 前端視覺美化與設計系統對齊** → 僅於明確要求美化翻新時參考 `../auto-ui-architect/SKILL.md`（嚴禁改動既有事件與 API 綁定）。
+   - **RTL / FPGA / ASIC** → 參考 `../rtl-hardware-review/SKILL.md`
+   - **韌體 / 驅動 / 通訊協定** → 參考 `../protocol-stack-contract-review/SKILL.md`
+   - **實測波形原樣仿照與 SSOT 回溯同步** → 僅於明確進行抓包對齊或 SSOT 修正時參考 `../observed-baseline-and-ssot-sync/SKILL.md`。
+   - **變更安全、Git 回滾點與驗證紀錄** → 參考 `../change-safety-and-verification/SKILL.md`。
+   - **專案驗證槓桿 / `docs/Feature_Map.md` 建置** → 僅於明確要求建置驗證框架時單獨使用 `../verification-harness-builder/SKILL.md`。
+   - **週期進度盤點 / 發布打包** → 僅於明確要求週報或發版時單獨使用 `../weekly-project-review-and-roadmap/SKILL.md` 或 `../release-packaging-and-changelog/SKILL.md`。
 
 ## 二、 工作模式（MODE）自動判定規則
 依使用者自然語言意圖與風險高低，自動選擇以下四種模式之一，並在回覆第一行明確標示：

@@ -10,6 +10,7 @@
 
 ```text
 ~/.gemini/config/
+├── GEMINI.md                                              # 極簡全域個人偏好 (<= 300 字元；本倉索引在 docs/Repo_Index.md)
 ├── README.md                                              # 跨電腦掛載、架構總覽與手冊導覽
 ├── .gitattributes                                         # 跨平台行尾規範（.sh/.githooks=LF, .ps1/.md=CRLF）
 ├── .githooks/
@@ -19,17 +20,25 @@
 │       └── verify-antigravity-ide-auto-setting/
 │           └── SKILL.md                                   # 本倉庫專屬自我驗證技能 (Dogfooding Lever)
 ├── docs/
-│   ├── Architecture_and_Workflow.md                       # 技能應用架構圖、五階段閉環流程與詳細說明
+│   ├── Repo_Index.md                                      # 本倉庫模組索引與不變量基準（維護本倉時按需讀取）
+│   ├── Architecture_and_Workflow.md                       # 技能應用架構圖、Lite/Strict 模式與詳細說明
 │   └── Feature_Map.md                                     # 本倉庫行為級功能與驗證地圖
 ├── scripts/
 │   ├── sync-config.ps1                                    # Windows 無損掛載與 V1->V2 升級工具（保留自建技能與 MCP）
 │   ├── sync-config.sh                                     # macOS / Linux 無損掛載與 V1->V2 升級工具
-│   └── verify-repo.ps1                                    # 本倉庫一鍵靜態驗證槓桿（支援 -TrackedOnly）
+│   ├── apply-project-hygiene.ps1                          # 跨專案雙層記憶與 .antigravityignore 體檢／初始化工具
+│   └── verify-repo.ps1                                    # 本倉庫一鍵靜態驗證槓桿（支援 -TrackedOnly 與 1200 字元預算門檻）
 ├── templates/
-│   └── project-onboarding-prompts.md                      # 三大情境專案導入通用提示詞手冊 (含 XXXX 填空範本)
+│   ├── project-onboarding-prompts.md                      # 三大情境專案導入通用提示詞手冊 (雙層記憶 + XXXX 範本)
+│   ├── ship-template.ps1                                  # 本地一鍵驗證 + git status/commit/push 收尾腳本範本
+│   └── ignore/                                            # 跨技術棧 .antigravityignore 範本庫
+│       ├── common.antigravityignore
+│       ├── csharp.antigravityignore
+│       ├── bcb.antigravityignore
+│       └── rtl.antigravityignore
 ├── rules/
-│   ├── engineering-governance.md                          # 全域工程治理規則 (trigger: always_on)
-│   └── 30-ui-auto-router.md                               # UI 自動感應與分流規則 (trigger: always_on)
+│   ├── engineering-governance.md                          # 全域 Lite/Strict 雙模式工程治理 (trigger: always_on)
+│   └── 30-ui-auto-router.md                               # UI 評估與分流規範 (trigger: manual，不佔常駐配額)
 └── skills/
     ├── engineering-review-orchestrator/                   # A. 主控調度技能
     │   ├── SKILL.md
@@ -90,23 +99,24 @@
 
 ## 二、 技能應用架構與核心流程總覽
 
-本套件採 **「全域長駐紅線 → 主控調度 → 領域／治理技能 → 專案在地驗證槓桿」** 分層運作，完整架構圖、各技能詳細觸發條件與實戰路線請見 [`docs/Architecture_and_Workflow.md`](docs/Architecture_and_Workflow.md)：
+本套件採 **「極簡全域規則（Lite 預設）＋ `[STRICT]` 顯式審查 ＋ 高門檻單一意圖技能」** 分層運作，完整架構圖與實戰路線請見 [`docs/Architecture_and_Workflow.md`](docs/Architecture_and_Workflow.md)：
 
 ```text
-[rules/engineering-governance.md + rules/30-ui-auto-router.md (Always-On) + 專案 GEMINI.md]
+[GEMINI.md (極簡偏好) + rules/engineering-governance.md (Always-On, Lite/Strict 雙模式)]
         │
-        ▼
-[engineering-review-orchestrator] ──► 自動判定 MODE: TRACE_ONLY -> PLAN_ONLY -> IMPLEMENT -> VERIFY_ONLY
-        │
-        ├── 依技術棧調度領域審查：software-architecture-review / rtl-hardware-review / protocol-stack-contract-review
-        ├── UI 美學與設計對齊　：auto-ui-architect（由 30-ui-auto-router.md 自然語言感應分流；非視覺任務休眠）
-        ├── 實測仿照與防漂移　：observed-baseline-and-ssot-sync（先 100% 原樣仿照；可疑退回 PLAN_ONLY；Tier 1>2>3 回溯同步）
-        ├── 版本與最小變更安全：change-safety-and-verification（Git-only 回滾、Unslop、Change_Log Append-Only）
-        ├── 專案驗證槓桿建置　：verification-harness-builder
-        │                        └── 產出專案在地 docs/Feature_Map.md + .agents/skills/verify-* + 硬性 Lint/Hook 門檻
-        ├── 週期進度與優化排查：weekly-project-review-and-roadmap（唯讀快照 + 缺口盤點 + P0~P2 優化與下週規劃）
-        └── 發布打包與更新日誌：release-packaging-and-changelog（Clean Gate + SW↔FW↔RTL 相容矩陣 + SHA256 + Release Notes/Tag）
+        ├── 日常改碼 (預設 Lite)：最小改動直接修補 + 給 1 行本機驗證/收尾指令（不載入大技能、不代跑 Git）
+        ├── [STRICT] / /skill ：顯式開啟 engineering-review-orchestrator ──► 按需參考領域與安全規範
+        └── 專項任務 (單獨觸發，嚴禁連鎖)：
+              ├── verification-harness-builder（建立驗證槓桿 / Feature Map）
+              ├── weekly-project-review-and-roadmap（唯讀快照 + 週報規劃）
+              ├── release-packaging-and-changelog（Clean Gate + SHA256 + Release Notes）
+              └── auto-ui-architect（UI 美化與 DESIGN.md 對齊；30-ui-auto-router.md 為 manual）
 ```
+
+> **本地一鍵收尾與專案防耗能體檢**：
+> - 跨專案體檢（唯讀）：`powershell -ExecutionPolicy Bypass -File "$HOME\.gemini\config\scripts\apply-project-hygiene.ps1" -ProjectRoot . -Profiles CSharp -AuditOnly`
+> - 產生／補齊 `.antigravityignore` 與本地 `ship.ps1`：將 `-AuditOnly` 改為 `-Apply`（支援 `CSharp | BCB | RTL | Firmware` 多選）。
+> - 或手動複製 `templates/ship-template.ps1` 為目標專案的 `ship.ps1`（放在目標專案的 `scripts\` 目錄下），本機一鍵串接驗證腳本、`git status`、`git commit` 與 `git push`，把收尾過程降為 0 次 AI 工具往返。
 
 ---
 
@@ -218,9 +228,9 @@
 
 ---
 
-## 九、 自動化專業 UI 設計與對齊（`auto-ui-architect`）
+## 九、 專業 UI 設計與對齊（`auto-ui-architect`，手動單獨觸發）
 
-透過 [`rules/30-ui-auto-router.md`](rules/30-ui-auto-router.md) 與 [`skills/auto-ui-architect/SKILL.md`](skills/auto-ui-architect/SKILL.md)（含 [`skills/auto-ui-architect/references/design-matrix.md`](skills/auto-ui-architect/references/design-matrix.md)），使用者無需手動輸入技能名稱，僅以日常自然語言即可依情境自動介入並嚴格鎖定既有業務邏輯與 API 綁定：
+[`rules/30-ui-auto-router.md`](rules/30-ui-auto-router.md) 已設為 `trigger: manual`（不常駐佔用配額）。僅當使用者明確要求進行介面美化翻新、設計系統對齊或直接呼叫 `/auto-ui-architect` 時，才單獨啟動 [`skills/auto-ui-architect/SKILL.md`](skills/auto-ui-architect/SKILL.md)（含 [`skills/auto-ui-architect/references/design-matrix.md`](skills/auto-ui-architect/references/design-matrix.md)），嚴禁連帶觸發其他技能，亦不得改動既有業務邏輯與 API 綁定：
 
 1. **局部微調（Fast-Track）**：只要求調整單一字級、顏色或間距等局部樣式時，對齊 `DESIGN.md` / Design Tokens 直接修改完修，不輸出冗長評分報告。
 2. **既有介面升級（模式 A）**：提及畫面不好看、雜亂、跑版、想去 AI 味或變專業時，先依 5 大維度執行 **100 分制量化診斷**，於邏輯凍結護欄下修正並複評至 **85 分以上**（單維度不低於 15 分）。
