@@ -31,7 +31,7 @@
 | `docs/` | 本倉庫索引、行為地圖與技能架構流程詳解 | `docs/Repo_Index.md`, `docs/Feature_Map.md`, `docs/Architecture_and_Workflow.md` | 查閱本倉庫 `F-01`~`F-10` 驗證對照、整體架構與使用流程 |
 | `.agents/skills/` | 本倉庫專屬自我驗證技能（Dogfooding） | `.agents/skills/verify-antigravity-ide-auto-setting/SKILL.md` | 本倉庫執行自我驗收與負向測試時調用 |
 | `.githooks/` | Git 提交前自動攔截門檻 | `.githooks/pre-commit`, `.gitattributes` | 透過 `git config core.hooksPath .githooks` 啟用自動驗證 |
-| `templates/` | 專案導入提示詞、跨領域 `.antigravityignore` 範本庫與本地一鍵收尾範本 | `templates/project-onboarding-prompts.md`, `templates/ship-template.ps1`, `templates/ignore/common.antigravityignore`, `templates/ignore/csharp.antigravityignore`, `templates/ignore/bcb.antigravityignore`, `templates/ignore/cpp.antigravityignore`, `templates/ignore/rust.antigravityignore`, `templates/ignore/firmware.antigravityignore`, `templates/ignore/rtl.antigravityignore` | 導入雙層記憶、多語言混合架構（如 `C# + Rust`）、產生 `.antigravityignore` 或複製／升級本地 `ship.ps1` |
+| `templates/` | 專案導入提示詞、雙層記憶範本、跨領域 `.antigravityignore` 範本庫與本地一鍵收尾範本 | `templates/project-onboarding-prompts.md`, `templates/GEMINI-slim-template.md`, `templates/Project_Index-template.md`, `templates/ship-template.ps1`, `templates/ignore/common.antigravityignore`, `templates/ignore/csharp.antigravityignore`, `templates/ignore/bcb.antigravityignore`, `templates/ignore/cpp.antigravityignore`, `templates/ignore/rust.antigravityignore`, `templates/ignore/firmware.antigravityignore`, `templates/ignore/rtl.antigravityignore` | 導入雙層記憶、多語言混合架構（如 `C# + Rust`）、產生 `.antigravityignore` 或複製／升級本地 `ship.ps1` |
 | `README.md` | 跨電腦掛載、同步更新與手冊導覽說明 | `README.md` | 查閱一鍵掛載指令 |
 
 ---

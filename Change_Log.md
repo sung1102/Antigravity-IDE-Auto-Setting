@@ -201,3 +201,10 @@ This file is strictly **APPEND ONLY**. Never reorder, delete, or rewrite histori
   - Enhanced `scripts/apply-project-hygiene.ps1`: expanded `-Profiles` to `CSharp, BCB, CPP, Rust, Firmware, RTL`, added check `(e)` detecting outdated `scripts/ship.ps1` (missing `GIT_PAGER`/`--no-pager`/UTF-8 BOM), and added `-UpdateShip` to safely upgrade existing `scripts/ship.ps1`.
   - Fixed cross-machine portability in `skills/verification-harness-builder/SKILL.md`, `resources/verify-skill-template.md`, `resources/guardrail-snippets.md`, and `templates/project-onboarding-prompts.md`: project `verify` scripts now embed self-contained `GEMINI.md <= 1200` & `.antigravityignore` checks instead of hardcoding `$HOME\.gemini\config`, and added Rust / `C# + Rust` hybrid FFI audit & verification guidance (also synced `skills/software-architecture-review/SKILL.md`).
   - Updated `scripts/verify-repo.ps1`, `docs/Repo_Index.md`, `README.md`, `docs/Feature_Map.md`, `docs/Architecture_and_Workflow.md`, and `VerificationCoverageMatrix.md`.
+
+## [2026-12-09] Universal Dual-Layer Memory Templates & Multi-App Legacy Upgrade Guide
+- **Base Commit**: `37dfb17`
+- **Details**:
+  - Added universal dual-layer memory templates `templates/GEMINI-slim-template.md` (<= 1200 chars guardrails + pointer) and `templates/Project_Index-template.md` (multi-stack module map, FFI/ABI boundaries, hardware timing, and verification entrypoints).
+  - Upgraded `templates/project-onboarding-prompts.md` with a multi-app `-Profiles` lookup table (`CSharp`, `BCB`, `CPP`, `Rust`, `Firmware`, `RTL`, and hybrid combinations) and an enhanced Scenario 3 universal legacy project upgrade prompt (including `.antigravityignore` & `scripts/` in `git add` and instructions for non-Git folder snapshots).
+  - Synced `scripts/verify-repo.ps1`, `docs/Repo_Index.md`, `README.md`, and `docs/Feature_Map.md` (`F-03`).

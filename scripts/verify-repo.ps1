@@ -375,7 +375,7 @@ foreach ($assetName in @('verify-repo.ps1', 'sync-config.ps1', 'sync-config.sh',
         }
     }
 }
-$requiredAssets = @('Repo_Index\.md', 'Feature_Map\.md', 'Architecture_and_Workflow\.md', 'ship-template\.ps1', 'common\.antigravityignore', 'cpp\.antigravityignore', 'rust\.antigravityignore', 'firmware\.antigravityignore', 'pre-commit', '\.gitattributes')
+$requiredAssets = @('Repo_Index\.md', 'Feature_Map\.md', 'Architecture_and_Workflow\.md', 'ship-template\.ps1', 'GEMINI-slim-template\.md', 'Project_Index-template\.md', 'common\.antigravityignore', 'cpp\.antigravityignore', 'rust\.antigravityignore', 'firmware\.antigravityignore', 'pre-commit', '\.gitattributes')
 foreach ($lsd in $localSkillDirs) {
     $requiredAssets += [regex]::Escape($lsd.Name)
 }
@@ -436,6 +436,8 @@ $dogfoodErrors = @()
 $featureMapPath = Join-Path $RepoRoot 'docs\Feature_Map.md'
 $archGuidePath = Join-Path $RepoRoot 'docs\Architecture_and_Workflow.md'
 $shipTplPath = Join-Path $RepoRoot 'templates\ship-template.ps1'
+$geminiSlimTplPath = Join-Path $RepoRoot 'templates\GEMINI-slim-template.md'
+$projIdxTplPath = Join-Path $RepoRoot 'templates\Project_Index-template.md'
 $hygienePsPath = Join-Path $RepoRoot 'scripts\apply-project-hygiene.ps1'
 $ignoreTplDir = Join-Path $RepoRoot 'templates\ignore'
 $preCommitHook = Join-Path $RepoRoot '.githooks\pre-commit'
@@ -448,6 +450,8 @@ if (-not (Test-Path $repoIndexPath)) { $dogfoodErrors += 'Missing docs/Repo_Inde
 if (-not (Test-Path $featureMapPath)) { $dogfoodErrors += 'Missing docs/Feature_Map.md' }
 if (-not (Test-Path $archGuidePath)) { $dogfoodErrors += 'Missing docs/Architecture_and_Workflow.md' }
 if (-not (Test-Path $shipTplPath)) { $dogfoodErrors += 'Missing templates/ship-template.ps1' }
+if (-not (Test-Path $geminiSlimTplPath)) { $dogfoodErrors += 'Missing templates/GEMINI-slim-template.md' }
+if (-not (Test-Path $projIdxTplPath)) { $dogfoodErrors += 'Missing templates/Project_Index-template.md' }
 if (-not (Test-Path $hygienePsPath)) { $dogfoodErrors += 'Missing scripts/apply-project-hygiene.ps1' }
 foreach ($igName in @('common.antigravityignore', 'csharp.antigravityignore', 'bcb.antigravityignore', 'cpp.antigravityignore', 'rust.antigravityignore', 'firmware.antigravityignore', 'rtl.antigravityignore')) {
     if (-not (Test-Path (Join-Path $ignoreTplDir $igName))) { $dogfoodErrors += "Missing templates/ignore/$igName" }

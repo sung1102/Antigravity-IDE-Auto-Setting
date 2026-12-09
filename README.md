@@ -29,7 +29,9 @@
 │   ├── apply-project-hygiene.ps1                          # 跨專案雙層記憶與 .antigravityignore 體檢／初始化工具
 │   └── verify-repo.ps1                                    # 本倉庫一鍵靜態驗證槓桿（支援 -TrackedOnly 與 1200 字元預算門檻）
 ├── templates/
-│   ├── project-onboarding-prompts.md                      # 三大情境專案導入通用提示詞手冊 (雙層記憶 + XXXX 範本)
+│   ├── project-onboarding-prompts.md                      # 三大情境專案導入與早期專案全面升級手冊 (雙層記憶 + XXXX 範本)
+│   ├── GEMINI-slim-template.md                            # 專案極簡 GEMINI.md 通用範本 (<= 1200 字元)
+│   ├── Project_Index-template.md                          # 專案雙層記憶 Layer 2 (docs/Project_Index.md) 通用範本
 │   ├── ship-template.ps1                                  # 本地一鍵驗證 + git status/commit/push 收尾腳本範本
 │   └── ignore/                                            # 跨技術棧 .antigravityignore 範本庫（含混合開發多選）
 │       ├── common.antigravityignore
@@ -259,4 +261,4 @@
    - Step 1：先於本機更新全域大腦（`scripts/sync-config.ps1`）並在 IDE **Customizations → Plugins** 關閉 **Swarm**。
    - Step 2：在目標舊專案目錄先唯讀體檢：`powershell.exe -ExecutionPolicy Bypass -File "$HOME\.gemini\config\scripts\apply-project-hygiene.ps1" -ProjectRoot . -Profiles CSharp -AuditOnly`（依技術棧選用或多選 `CSharp` / `BCB` / `CPP` / `Rust` / `Firmware` / `RTL`）。
    - Step 3：加上 `-Apply -UpdateShip` 自動產生／合併 `.antigravityignore` 並安裝／升級最新無分頁卡死版之本地收尾腳本（目標專案內的 `ship.ps1`）。
-   - Step 4：若舊專案 `GEMINI.md > 1200` 字元，透過 `templates/project-onboarding-prompts.md` 的**情境 3**提示詞請 AI 拆為雙層記憶（`GEMINI.md <= 1200` 字元 ＋ `docs/Project_Index.md`），並清除專案 `.agents/skills/*/SKILL.md` 內的泛用自動觸發字眼，於專案驗證腳本內建跨機自包含的 `GEMINI.md <= 1200` 與 `.antigravityignore` 門檻。
+   - Step 4：若舊專案 `GEMINI.md > 1200` 字元，透過 `templates/project-onboarding-prompts.md` 的**情境 3**提示詞（搭配 `templates/GEMINI-slim-template.md` 與 `templates/Project_Index-template.md`）請 AI 拆為雙層記憶（`GEMINI.md <= 1200` 字元 ＋ `docs/Project_Index.md`），並清除專案 `.agents/skills/*/SKILL.md` Frontmatter 內的泛用自動觸發字眼，於專案驗證腳本內建跨機自包含的 `GEMINI.md <= 1200` 與 `.antigravityignore` 門檻。

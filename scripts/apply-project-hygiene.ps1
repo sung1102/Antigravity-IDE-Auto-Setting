@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Cross-project token-hygiene audit and initializer (C# / BCB / C++ / Rust / Firmware / RTL).
 .DESCRIPTION
