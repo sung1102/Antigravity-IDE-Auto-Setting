@@ -31,10 +31,13 @@
 ├── templates/
 │   ├── project-onboarding-prompts.md                      # 三大情境專案導入通用提示詞手冊 (雙層記憶 + XXXX 範本)
 │   ├── ship-template.ps1                                  # 本地一鍵驗證 + git status/commit/push 收尾腳本範本
-│   └── ignore/                                            # 跨技術棧 .antigravityignore 範本庫
+│   └── ignore/                                            # 跨技術棧 .antigravityignore 範本庫（含混合開發多選）
 │       ├── common.antigravityignore
 │       ├── csharp.antigravityignore
 │       ├── bcb.antigravityignore
+│       ├── cpp.antigravityignore
+│       ├── rust.antigravityignore
+│       ├── firmware.antigravityignore
 │       └── rtl.antigravityignore
 ├── rules/
 │   ├── engineering-governance.md                          # 全域 Lite/Strict 雙模式工程治理 (trigger: always_on)
@@ -114,8 +117,8 @@
 ```
 
 > **本地一鍵收尾與專案防耗能體檢**：
-> - 跨專案體檢（唯讀）：`powershell -ExecutionPolicy Bypass -File "$HOME\.gemini\config\scripts\apply-project-hygiene.ps1" -ProjectRoot . -Profiles CSharp -AuditOnly`
-> - 產生／補齊 `.antigravityignore` 與本地 `ship.ps1`：將 `-AuditOnly` 改為 `-Apply`（支援 `CSharp | BCB | RTL | Firmware` 多選）。
+> - 跨專案體檢（唯讀，含檢查既有 `ship.ps1` 是否為舊版）：`powershell.exe -ExecutionPolicy Bypass -File "$HOME\.gemini\config\scripts\apply-project-hygiene.ps1" -ProjectRoot . -Profiles CSharp -AuditOnly`
+> - 產生／補齊 `.antigravityignore` 與安裝／升級本地 `ship.ps1`：改用 `-Apply -UpdateShip`（Profiles 支援多選，如 `CSharp,Rust` 或 `CPP,Firmware,RTL`）。
 > - 或手動複製 `templates/ship-template.ps1` 為目標專案的 `ship.ps1`（放在目標專案的 `scripts\` 目錄下），本機一鍵串接驗證腳本、`git status`、`git commit` 與 `git push`，把收尾過程降為 0 次 AI 工具往返。
 
 ---
@@ -254,6 +257,6 @@
    - 驗證框架：「幫這個專案建立驗證框架與 Feature Map（或 `/verification-harness-builder`）」
 4. **早期已採用舊規範的專案如何全面升級**：
    - Step 1：先於本機更新全域大腦（`scripts/sync-config.ps1`）並在 IDE **Customizations → Plugins** 關閉 **Swarm**。
-   - Step 2：在目標舊專案目錄先唯讀體檢：`powershell.exe -ExecutionPolicy Bypass -File "$HOME\.gemini\config\scripts\apply-project-hygiene.ps1" -ProjectRoot . -Profiles CSharp -AuditOnly`（依技術棧選 `CSharp` / `BCB` / `RTL` / `Firmware`）。
-   - Step 3：加上 `-Apply` 自動產生／合併 `.antigravityignore` 與本地一鍵收尾腳本（目標專案內的 `ship.ps1`）。
-   - Step 4：若舊專案 `GEMINI.md > 1200` 字元，透過 `templates/project-onboarding-prompts.md` 的**情境 3**提示詞請 AI 拆為雙層記憶（`GEMINI.md <= 1200` 字元 ＋ `docs/Project_Index.md`），並清除專案 `.agents/skills/*/SKILL.md` 內的泛用自動觸發字眼。
+   - Step 2：在目標舊專案目錄先唯讀體檢：`powershell.exe -ExecutionPolicy Bypass -File "$HOME\.gemini\config\scripts\apply-project-hygiene.ps1" -ProjectRoot . -Profiles CSharp -AuditOnly`（依技術棧選用或多選 `CSharp` / `BCB` / `CPP` / `Rust` / `Firmware` / `RTL`）。
+   - Step 3：加上 `-Apply -UpdateShip` 自動產生／合併 `.antigravityignore` 並安裝／升級最新無分頁卡死版之本地收尾腳本（目標專案內的 `ship.ps1`）。
+   - Step 4：若舊專案 `GEMINI.md > 1200` 字元，透過 `templates/project-onboarding-prompts.md` 的**情境 3**提示詞請 AI 拆為雙層記憶（`GEMINI.md <= 1200` 字元 ＋ `docs/Project_Index.md`），並清除專案 `.agents/skills/*/SKILL.md` 內的泛用自動觸發字眼，於專案驗證腳本內建跨機自包含的 `GEMINI.md <= 1200` 與 `.antigravityignore` 門檻。

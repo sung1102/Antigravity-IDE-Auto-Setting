@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Local one-command verify + git status/commit/push helper template.
 .DESCRIPTION

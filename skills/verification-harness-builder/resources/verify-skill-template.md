@@ -13,12 +13,18 @@ description: XXXX_專案名稱 的專案級驗證槓桿規範。僅於使用者�
 
 ## 2. 分級驗證階梯 (Tiered Verification Ladder)
 
-### Stage A — 低成本靜態與防耗能衛生門檻（每次修改後必跑）
+### Stage A — 低成本靜態與跨機可攜衛生門檻（每次修改後必跑）
 ```powershell
-# 1. 檢查專案 GEMINI.md <= 1200 字元、.antigravityignore 存在與技能防誤觸
-powershell -ExecutionPolicy Bypass -File "$HOME\.gemini\config\scripts\apply-project-hygiene.ps1" -ProjectRoot . -AuditOnly
+# 1. 專案自包含檢查（不依賴外部 $HOME\.gemini\config，確保同事或 CI 環境也能獨立執行）
+$gLen = ([System.IO.File]::ReadAllText('.\GEMINI.md', [System.Text.Encoding]::UTF8)).Length
+if ($gLen -gt 1200) { throw "GEMINI.md exceeds 1200 chars ($gLen)" }
+if (-not (Test-Path '.\.antigravityignore')) { throw 'Missing .antigravityignore' }
+$hygiene = Join-Path $HOME '.gemini\config\scripts\apply-project-hygiene.ps1'
+if (Test-Path $hygiene) { powershell.exe -ExecutionPolicy Bypass -File $hygiene -ProjectRoot . -AuditOnly }
+
 # 2. 放入實際執行的 Lint / 編譯嚴格檢查命令，例如：
 # dotnet build --no-restore -p:TreatWarningsAsErrors=true
+# cargo clippy --all-targets -- -D warnings
 # verilator --lint-only -Wall rtl/top.sv
 ```
 - **通過準則**：Exit Code `0`，無新增警告或 Latch / 靜態分析錯誤。

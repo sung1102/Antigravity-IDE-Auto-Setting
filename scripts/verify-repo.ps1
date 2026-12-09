@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Deterministic repository verification lever for Antigravity-IDE-Auto-Setting.
 .DESCRIPTION
@@ -375,7 +375,7 @@ foreach ($assetName in @('verify-repo.ps1', 'sync-config.ps1', 'sync-config.sh',
         }
     }
 }
-$requiredAssets = @('Repo_Index\.md', 'Feature_Map\.md', 'Architecture_and_Workflow\.md', 'ship-template\.ps1', 'common\.antigravityignore', 'pre-commit', '\.gitattributes')
+$requiredAssets = @('Repo_Index\.md', 'Feature_Map\.md', 'Architecture_and_Workflow\.md', 'ship-template\.ps1', 'common\.antigravityignore', 'cpp\.antigravityignore', 'rust\.antigravityignore', 'firmware\.antigravityignore', 'pre-commit', '\.gitattributes')
 foreach ($lsd in $localSkillDirs) {
     $requiredAssets += [regex]::Escape($lsd.Name)
 }
@@ -449,7 +449,7 @@ if (-not (Test-Path $featureMapPath)) { $dogfoodErrors += 'Missing docs/Feature_
 if (-not (Test-Path $archGuidePath)) { $dogfoodErrors += 'Missing docs/Architecture_and_Workflow.md' }
 if (-not (Test-Path $shipTplPath)) { $dogfoodErrors += 'Missing templates/ship-template.ps1' }
 if (-not (Test-Path $hygienePsPath)) { $dogfoodErrors += 'Missing scripts/apply-project-hygiene.ps1' }
-foreach ($igName in @('common.antigravityignore', 'csharp.antigravityignore', 'bcb.antigravityignore', 'rtl.antigravityignore')) {
+foreach ($igName in @('common.antigravityignore', 'csharp.antigravityignore', 'bcb.antigravityignore', 'cpp.antigravityignore', 'rust.antigravityignore', 'firmware.antigravityignore', 'rtl.antigravityignore')) {
     if (-not (Test-Path (Join-Path $ignoreTplDir $igName))) { $dogfoodErrors += "Missing templates/ignore/$igName" }
 }
 if ($verifyLocalSkills.Count -eq 0) { $dogfoodErrors += 'Missing .agents/skills/verify-* skill' }

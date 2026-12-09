@@ -7,7 +7,7 @@ Real execution evidence only: `PASS` | `FAIL` | `BLOCKED` | `NOT RUN`.
 |---|---|---|---|---|---|
 | Rule YAML 與常駐字元預算門檻 | Static Lint / Budget Gate | `powershell.exe -ExecutionPolicy Bypass -File .\scripts\verify-repo.ps1` | PASS | 0 | `2 rule file(s) valid`（`engineering-governance.md` `always_on` + `30-ui-auto-router.md` `manual`）；常駐總計 `934/1200` 字元 |
 | 10 大全域 + 1 在地 Skill 結構 | Schema Check | `powershell.exe -ExecutionPolicy Bypass -File .\scripts\verify-repo.ps1` | PASS | 0 | `10 global + 1 local skill(s) match folder names & schema (11 total)`；10 技能均已淨化為顯式／單一意圖觸發 |
-| Resource / Reference 範本與跨技能相對路徑引用 | Link Integrity | `powershell.exe -ExecutionPolicy Bypass -File .\scripts\verify-repo.ps1` | PASS | 0 | `151 relative reference(s) verified` |
+| Resource / Reference 範本與跨技能相對路徑引用 | Link Integrity | `powershell.exe -ExecutionPolicy Bypass -File .\scripts\verify-repo.ps1` | PASS | 0 | `157 relative reference(s) verified` |
 | 全倉庫 Markdown 程式碼圍欄配對 | Markdown Lint | `powershell.exe -ExecutionPolicy Bypass -File .\scripts\verify-repo.ps1` | PASS | 0 | `37 markdown file(s) have balanced fences` |
 | SSOT 索引同步與 `Change_Log` Append-Only | Governance Gate | `powershell.exe -ExecutionPolicy Bypass -File .\scripts\verify-repo.ps1` | PASS | 0 | `docs/Repo_Index.md` 與 `README.md` 涵蓋全部 2 規則、10+1 技能、文件、範本與腳本；歷史行逐行保留 |
 | 跨領域 `.antigravityignore` 與 `apply-project-hygiene.ps1` | Script / PS 5.1 Test | `powershell.exe -ExecutionPolicy Bypass -File .\scripts\apply-project-hygiene.ps1 -ProjectRoot <eDP> -Profiles CSharp -AuditOnly` | PASS | 0 | UTF-8 BOM + `\uXXXX` 跳脫於 PS `5.1.26100.10068` 無 `ArgumentException`，輸出 `(a)~(d)` 報表；`-Apply` 寫入實測維持 `NOT RUN` |

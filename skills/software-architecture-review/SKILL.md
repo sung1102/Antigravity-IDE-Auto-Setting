@@ -5,7 +5,7 @@ description: 軟體架構與併發生命週期審核清單。僅於使用者明�
 
 # Software Architecture Review（軟體架構審核技能）
 
-適用於一般應用軟體、桌面/UI、後端/API 與系統工具。在開始審查或修改前，必須先依據**真實程式碼**建立呼叫鏈（Call Chain）與資料流（Data Flow），嚴禁憑空猜測。
+適用於一般應用軟體、系統核心（C / C++ / Rust / 混合 FFI）、桌面/UI、後端/API 與系統工具。在開始審查或修改前，必須先依據**真實程式碼**建立呼叫鏈（Call Chain）與資料流（Data Flow），嚴禁憑空猜測。
 
 ## 一、 核心審查維度
 
@@ -17,9 +17,10 @@ description: 軟體架構與併發生命週期審核清單。僅於使用者明�
 - 檢查模組責任、分層邊界（UI / Domain / Service / HAL / Data Access）、依賴方向、介面契約與向下相容性。
 - 優先重用專案既有可用路徑（Golden Path / 正式 Service 或 Helper），嚴禁繞過既有架構另建重複輪子。
 
-### 3. 併發、非同步與資源生命週期 (Concurrency, Async & Lifecycle)
+### 3. 併發、非同步、Rust 所有權與資源生命週期 (Concurrency, Ownership & Lifecycle)
 - 深入檢查 `async/await`、執行緒（Threads/Tasks）、事件（Events）、鎖（Locks/Mutex/Semaphore）、取消機制（`CancellationToken`）、逾時（Timeout）與重入（Reentrancy）。
 - 排查競態條件（Race Conditions）、死鎖（Deadlock）、`async void` 未捕捉例外、事件重複訂閱未退訂（導致記憶體洩漏）以及 `IDisposable` / 智慧指標 / 句柄（Handle/Stream/USB Pipe）的釋放完整性。
+- **Rust / 混合 FFI（如 `C# P/Invoke + Rust` 或 `C/C++ + Rust`）專項檢查**：核對 `unsafe` 區塊縮至最小並附 Safety 依據、`#[repr(C)]` 與 `StructLayout` 位元組對齊、字串編碼（UTF-8 vs UTF-16 `LPWSTR`）、跨 FFI 指標所有權與對應 `free_*` 函式，並確保 Rust 端嚴禁跨 `extern "C"` 邊界 `panic!` unwind。
 
 ### 4. 資料邊界、編碼與安全性 (Bounds, Encoding & Safety)
 - 逐一核對空值（Nullability）、範圍、長度、陣列索引越界、整數溢位/截位、字串編碼（UTF-8/ASCII/Unicode）、大小端（Endianness）、結構體對齊（Struct Packing）與格式版本相容性。

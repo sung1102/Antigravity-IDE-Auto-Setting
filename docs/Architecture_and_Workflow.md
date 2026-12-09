@@ -88,10 +88,10 @@ flowchart LR
    - 先做 Git Baseline（不複製實體備份資料夾）＋ 套用 `apply-project-hygiene.ps1 ... -Apply` → `[STRICT]` 執行 `MODE: TRACE_ONLY` 唯讀逆向分析，產出 `docs/01~03`（RTL/軟體/協定）、`docs/04_Feature_and_Verification_Map.md` 與 `docs/Project_Index.md` → 建置精簡 `GEMINI.md`（`<= 1200` 字元）、`.agents/skills/verify-<project>/`、`Change_Log.md` 與 `VerificationCoverageMatrix.md`。
 3. **情境 3 — 早期已採用規範專案「防耗能全方面升級（Delta Upgrade）」**
    - **不推翻舊有 `docs/01~03` 與歷史紀錄**！先更新本機 `~/.gemini/config`（`sync-config.ps1`）並關閉 Swarm 外掛，再針對舊專案執行 4 步增量升級：
-     1. 執行 `scripts/apply-project-hygiene.ps1 -ProjectRoot <專案> -Profiles <CSharp|BCB|RTL|Firmware> -AuditOnly` 盤點缺口，確認後改用 `-Apply` 自動產生 `.antigravityignore` 與 `<專案>/scripts/ship.ps1`；
+     1. 執行 `scripts/apply-project-hygiene.ps1 -ProjectRoot <專案> -Profiles <CSharp|BCB|CPP|Rust|Firmware|RTL> -AuditOnly` 盤點缺口，確認後改用 `-Apply -UpdateShip` 自動產生／補齊 `.antigravityignore` 並升級 `<專案>/scripts/ship.ps1`；
      2. **雙層記憶拆解**：將舊專案過長（`> 1200` 字元）的 `GEMINI.md` 架構索引搬移至 `docs/Project_Index.md`，根目錄 `GEMINI.md` 瘦身至 `<= 1200` 字元（僅留核心紅線、Tier 1>2>3 與指向 `docs/Project_Index.md`）；
      3. 檢查專案 `.agents/skills/*/SKILL.md` 的 `description`，移除「強制調用 / 自動觸發 / 自動調用」等寬鬆字眼，改為顯式或單一意圖觸發；
-     4. 於目標專案 `<專案>/scripts/verify.ps1` 補入 `GEMINI.md <= 1200` 字元與 `.antigravityignore` 存在檢查（並從 `Change_Log.md` 挑選高頻錯誤硬化為靜態／回歸門檻）。
+     4. 於目標專案 `<專案>/scripts/verify.ps1` 內建跨機自包含的 `GEMINI.md <= 1200` 字元與 `.antigravityignore` 存在檢查（不寫死依賴外部路徑，僅於本機存在 `apply-project-hygiene.ps1` 時選用呼叫）。
 
 ---
 

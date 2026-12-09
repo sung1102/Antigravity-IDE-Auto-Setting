@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Cross-project token-hygiene audit and initializer (C# / BCB / RTL / Firmware).
+    Cross-project token-hygiene audit and initializer (C# / BCB / C++ / Rust / Firmware / RTL).
 .DESCRIPTION
     Audits any target project for:
       (a) Project GEMINI.md length <= 1200 chars
@@ -8,16 +8,16 @@
       (c) Leftover auto-trigger phrases in .agents/skills/*/SKILL.md
       (d) Total always-on project rules character budget
     Runs in read-only audit mode by default (-AuditOnly). Pass -Apply to
-    create/merge .antigravityignore and copy templates/ship-template.ps1.
+    create/merge .antigravityignore and install/update scripts/ship.ps1 (-UpdateShip).
     Compatible with Windows PowerShell 5.1+ and PowerShell 7+.
 #>
 [CmdletBinding()]
 param(
     [string]$ProjectRoot = '.',
-    [ValidateSet('CSharp', 'BCB', 'RTL', 'Firmware')]
     [string[]]$Profiles = @(),
     [switch]$AuditOnly,
-    [switch]$Apply
+    [switch]$Apply,
+    [switch]$UpdateShip
 )
 
 Set-StrictMode -Version Latest
@@ -109,16 +109,39 @@ function Get-ExpectedIgnorePatterns {
 
     & $addRange (Get-IgnorePatternsFromFile -Path (Join-Path $ignoreDir 'common.antigravityignore'))
 
+    $profileFileMap = @{
+        'CSharp'   = 'csharp.antigravityignore'
+        'BCB'      = 'bcb.antigravityignore'
+        'CPP'      = 'cpp.antigravityignore'
+        'Rust'     = 'rust.antigravityignore'
+        'Firmware' = 'firmware.antigravityignore'
+        'RTL'      = 'rtl.antigravityignore'
+    }
     foreach ($prof in $SelectedProfiles) {
-        switch ($prof) {
-            'CSharp'   { & $addRange (Get-IgnorePatternsFromFile -Path (Join-Path $ignoreDir 'csharp.antigravityignore')) }
-            'BCB'      { & $addRange (Get-IgnorePatternsFromFile -Path (Join-Path $ignoreDir 'bcb.antigravityignore')) }
-            'RTL'      { & $addRange (Get-IgnorePatternsFromFile -Path (Join-Path $ignoreDir 'rtl.antigravityignore')) }
-            'Firmware' { & $addRange @('build/', 'Debug/', 'Release/', '*.elf', '*.hex', '*.bin', '*.map', '*.lst', '*.o', '*.d') }
+        if ($profileFileMap.ContainsKey($prof)) {
+            & $addRange (Get-IgnorePatternsFromFile -Path (Join-Path $ignoreDir $profileFileMap[$prof]))
         }
     }
     return , $ordered.ToArray()
 }
+
+$validProfiles = @('CSharp', 'BCB', 'CPP', 'Rust', 'Firmware', 'RTL')
+$normalizedProfiles = New-Object System.Collections.Generic.List[string]
+foreach ($rawProf in $Profiles) {
+    foreach ($part in ($rawProf -split ',')) {
+        $p = $part.Trim()
+        if ([string]::IsNullOrWhiteSpace($p)) { continue }
+        $matched = $validProfiles | Where-Object { $_ -ieq $p } | Select-Object -First 1
+        if ($null -eq $matched) {
+            Write-Error "Invalid profile '$p'. Allowed values: $($validProfiles -join ', ')"
+            exit 1
+        }
+        if (-not $normalizedProfiles.Contains($matched)) {
+            [void]$normalizedProfiles.Add($matched)
+        }
+    }
+}
+$Profiles = $normalizedProfiles.ToArray()
 
 $expectedPatterns = Get-ExpectedIgnorePatterns -SelectedProfiles $Profiles
 $ignorePath = Join-Path $targetRoot '.antigravityignore'
@@ -154,14 +177,27 @@ if ($doApply) {
     [System.IO.File]::WriteAllText($ignorePath, $outContent, (New-Object System.Text.UTF8Encoding($false)))
     Write-Host "[APPLY] .antigravityignore updated (added $addedCount pattern(s)) -> $ignorePath" -ForegroundColor Green
 
-    # 2. Copy ship-template.ps1 -> scripts/ship.ps1 if missing
+    # 2. Copy or upgrade ship-template.ps1 -> scripts/ship.ps1
     $targetScriptsDir = Join-Path $targetRoot 'scripts'
     $targetShipPath = Join-Path $targetScriptsDir 'ship.ps1'
     if (-not (Test-Path -LiteralPath $shipTplPath -PathType Leaf)) {
         Write-Host "[WARN] Template not found: $shipTplPath" -ForegroundColor Yellow
     }
     elseif (Test-Path -LiteralPath $targetShipPath -PathType Leaf) {
-        Write-Host "[SKIP] scripts/ship.ps1 already exists -> $targetShipPath" -ForegroundColor Yellow
+        $shipRaw = Read-Utf8Text -Path $targetShipPath
+        $shipBytes = [System.IO.File]::ReadAllBytes($targetShipPath)
+        $shipHasBom = ($shipBytes.Length -ge 3 -and $shipBytes[0] -eq 0xEF -and $shipBytes[1] -eq 0xBB -and $shipBytes[2] -eq 0xBF)
+        $isOutdatedShip = (-not ($shipRaw -match 'GIT_PAGER') -or -not ($shipRaw -match '--no-pager') -or -not $shipHasBom)
+        if ($UpdateShip.IsPresent) {
+            Copy-Item -LiteralPath $shipTplPath -Destination $targetShipPath -Force
+            Write-Host "[APPLY] Upgraded scripts/ship.ps1 from latest template -> $targetShipPath" -ForegroundColor Green
+        }
+        elseif ($isOutdatedShip) {
+            Write-Host "[WARN] Existing scripts/ship.ps1 is outdated (missing GIT_PAGER/--no-pager/UTF-8 BOM). Re-run with -Apply -UpdateShip to upgrade -> $targetShipPath" -ForegroundColor Yellow
+        }
+        else {
+            Write-Host "[SKIP] scripts/ship.ps1 already up-to-date -> $targetShipPath" -ForegroundColor Yellow
+        }
     }
     else {
         if (-not (Test-Path -LiteralPath $targetScriptsDir -PathType Container)) {
@@ -227,9 +263,10 @@ else {
     $badSkills = @()
     foreach ($sf in $skillFiles) {
         $text = Read-Utf8Text -Path $sf.FullName
-        if ($text -match $autoTriggerRegex) {
+        $fmText = if ($text -match '(?s)^---\r?\n(.*?)\r?\n---') { $Matches[1] } else { $text }
+        if ($fmText -match $autoTriggerRegex) {
             $rel = $sf.FullName.Substring($targetRoot.Length + 1)
-            $badSkills += "$rel (matched '$($Matches[0])')"
+            $badSkills += "$rel (frontmatter matched '$($Matches[0])')"
         }
     }
     if ($badSkills.Count -eq 0) {
@@ -283,6 +320,21 @@ if ($alwaysOnTotal -le 1200) {
 }
 else {
     Write-ReportItem -Check '(d) Total Always-On Project Rules' -IsPass $false -Message "$alwaysOnTotal/1200 chars (over budget) [$srcDesc]"
+}
+
+# (e) Check local scripts/ship.ps1 freshness if present
+$localShipPath = Join-Path $targetRoot 'scripts\ship.ps1'
+if (Test-Path -LiteralPath $localShipPath -PathType Leaf) {
+    $sRaw = Read-Utf8Text -Path $localShipPath
+    $sBytes = [System.IO.File]::ReadAllBytes($localShipPath)
+    $sHasBom = ($sBytes.Length -ge 3 -and $sBytes[0] -eq 0xEF -and $sBytes[1] -eq 0xBB -and $sBytes[2] -eq 0xBF)
+    $sOk = ($sRaw -match 'GIT_PAGER') -and ($sRaw -match '--no-pager') -and $sHasBom
+    if ($sOk) {
+        Write-ReportItem -Check '(e) Local scripts/ship.ps1 Freshness' -IsPass $true -Message 'up-to-date (GIT_PAGER, --no-pager, UTF-8 BOM)'
+    }
+    else {
+        Write-ReportItem -Check '(e) Local scripts/ship.ps1 Freshness' -IsPass $false -Message 'outdated (missing GIT_PAGER/--no-pager/UTF-8 BOM; run with -Apply -UpdateShip)'
+    }
 }
 
 Write-Host ''

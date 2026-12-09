@@ -1,0 +1,23 @@
+# Embedded Firmware / MCU / ARM (Keil / IAR / GCC / CMake) Ignore Rules
+build/
+Debug/
+Release/
+Listings/
+Objects/
+RTE/
+*.elf
+*.hex
+*.bin
+*.axf
+*.crf
+*.dep
+*.d
+*.o
+*.lst
+*.map
+*.uvguix.*
+*.uvoptx
+*.ewd
+*.ewt
+*.pbi
+*.cout

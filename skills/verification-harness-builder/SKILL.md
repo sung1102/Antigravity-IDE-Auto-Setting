@@ -16,13 +16,13 @@ description: 專案級可執行驗證槓桿、Feature Map 與重複錯誤硬化�
 
 ## 一、 四大技術棧「驗證槓桿（Verification Lever）」建置標準
 
-在開立或納管專案時，依專案技術棧於專案內建立**非互動式、一鍵可重複執行、明確回傳 Exit Code** 的驗證入口（例如 `<ProjectRoot>/scripts/verify.ps1`、`Makefile` `verify` target 或 `tests/` runner），並強制內建**雙層防耗能衛生門檻**：
+在開立或納管專案時，依專案技術棧於專案內建立**非互動式、一鍵可重複執行、明確回傳 Exit Code** 的驗證入口（例如 `<ProjectRoot>/scripts/verify.ps1`、`Makefile` `verify` target 或 `tests/` runner），並強制內建**跨機可攜之雙層防耗能衛生門檻**（不應寫死依賴本機 `$HOME\.gemini\config`，請將以下兩項檢查直接內建於專案自己的 `verify` 腳本，僅於 `Test-Path "$HOME\.gemini\config\scripts\apply-project-hygiene.ps1"` 成立時才選用呼叫）：
 - **字元預算門檻**：檢查專案根目錄 `GEMINI.md`（及常駐專案規則）總字元數 **`<= 1200` 字元**；完整模組導覽應置於 `docs/Project_Index.md`，防止每輪對話白繳常駐 Token 稅。
-- **上下文排除門檻**：檢查專案根目錄存在 `.antigravityignore`（可透過 `$HOME\.gemini\config\scripts\apply-project-hygiene.ps1` 依 `CSharp | BCB | RTL | Firmware` 產生／稽核），排除大型編譯產物、波形與抓包檔。
+- **上下文排除門檻**：檢查專案根目錄存在 `.antigravityignore`（本機初始化可透過 `apply-project-hygiene.ps1` 依 `CSharp | BCB | CPP | Rust | Firmware | RTL` 多選產生），排除大型編譯產物、波形與抓包檔。
 
-### 1. 桌面軟體 / 應用服務（C# / WPF / C++ / Python）
-- **編譯安全門檻**：優先啟用高嚴格度靜態門檻（例如 C# `.csproj` 啟用 `Nullable` 與 `<TreatWarningsAsErrors>`、`.editorconfig` / Roslyn Analyzer 禁止 `async void`；C++ 啟用 `/W4` 或 `-Wall -Wextra`；Python 啟用 `ruff` / `mypy` / `pytest`）。
-- **可驅動驗證入口**：除單元測試外，針對桌面/UI/背景服務建立 **Headless Service Self-Test、CLI `--smoke-test` 或 UI 自動化驅動腳本**（如 FlaUI / WinAppDriver / Loopback 模擬通道），能實際觸發核心業務流程並輸出結構化執行日誌與視窗狀態，嚴禁只用 `dotnet build` 成功代替行為驗收。
+### 1. 桌面軟體 / 應用服務 / 系統核心（C# / WPF / C / C++ / Rust / 混合架構）
+- **編譯安全門檻**：優先啟用高嚴格度靜態門檻（例如 C# `.csproj` 啟用 `Nullable` 與 `<TreatWarningsAsErrors>`、`.editorconfig` / Roslyn Analyzer 禁止 `async void`；C/C++ 啟用 `/W4 /WX` 或 `-Wall -Wextra -Werror`；Rust 啟用 `cargo clippy --all-targets -- -D warnings` 與 `cargo test`；Python 啟用 `ruff` / `mypy` / `pytest`）。
+- **混合架構（如 `C# + Rust` / `C++ + Rust` FFI）與可驅動驗證入口**：跨語言邊界須以離線測試驗證 `#[repr(C)]` / `StructLayout` ABI 對齊與記憶體釋放（無跨 `extern "C"` panic）；針對桌面/UI/背景服務建立 **Headless Service Self-Test、CLI `--smoke-test` 或 UI 自動化驅動腳本**（如 FlaUI / Loopback 模擬通道），嚴禁只用編譯成功代替行為驗收。
 
 ### 2. 通訊協定 / 韌體整合（USB / UART / SPI / I2C / eDP / Register Map）
 - **Golden Trace Replay 測試器**：將實機 / 邏輯分析儀（LA）/ Sniffer 抓回並通過 Tier 1 確認的封包序列，轉存為確定性測試向量（Deterministic Golden Vectors），建立可離線重播的 CLI Replay / Virtual Responder 測試。

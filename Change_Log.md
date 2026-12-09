@@ -193,3 +193,11 @@ This file is strictly **APPEND ONLY**. Never reorder, delete, or rewrite histori
 - **Details**:
   - Fixed Windows PowerShell 5.1 compatibility in `scripts/apply-project-hygiene.ps1` (replaced Chinese regex literals with ASCII `\uXXXX` escapes and confirmed UTF-8 reads), `templates/ship-template.ps1` (added `$env:GIT_PAGER = 'cat'` and `--no-pager`), and converted `scripts/verify-repo.ps1`, `scripts/apply-project-hygiene.ps1`, and `templates/ship-template.ps1` to UTF-8 with BOM.
   - Audited and synced all remaining documentation against the Lite/Strict dual-mode and single-intent trigger architecture: updated `README.md` (added Section 10 daily natural-language prompt examples & legacy project upgrade guide), `docs/Architecture_and_Workflow.md`, `templates/project-onboarding-prompts.md`, `skills/verification-harness-builder/SKILL.md`, `.agents/skills/verify-antigravity-ide-auto-setting/SKILL.md`, `scripts/sync-config.sh`, and `VerificationCoverageMatrix.md`.
+
+## [2026-12-09] Multi-Language Ignore Profiles, Portable Verify Gate & Ship Upgrade Support
+- **Base Commit**: `37dfb17`
+- **Details**:
+  - Added `templates/ignore/firmware.antigravityignore`, `templates/ignore/cpp.antigravityignore`, and `templates/ignore/rust.antigravityignore` (7 total `.antigravityignore` templates supporting single or hybrid stacks like `CSharp,Rust` and `CPP,Firmware,RTL`).
+  - Enhanced `scripts/apply-project-hygiene.ps1`: expanded `-Profiles` to `CSharp, BCB, CPP, Rust, Firmware, RTL`, added check `(e)` detecting outdated `scripts/ship.ps1` (missing `GIT_PAGER`/`--no-pager`/UTF-8 BOM), and added `-UpdateShip` to safely upgrade existing `scripts/ship.ps1`.
+  - Fixed cross-machine portability in `skills/verification-harness-builder/SKILL.md`, `resources/verify-skill-template.md`, `resources/guardrail-snippets.md`, and `templates/project-onboarding-prompts.md`: project `verify` scripts now embed self-contained `GEMINI.md <= 1200` & `.antigravityignore` checks instead of hardcoding `$HOME\.gemini\config`, and added Rust / `C# + Rust` hybrid FFI audit & verification guidance (also synced `skills/software-architecture-review/SKILL.md`).
+  - Updated `scripts/verify-repo.ps1`, `docs/Repo_Index.md`, `README.md`, `docs/Feature_Map.md`, `docs/Architecture_and_Workflow.md`, and `VerificationCoverageMatrix.md`.

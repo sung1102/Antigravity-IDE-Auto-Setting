@@ -1,0 +1,10 @@
+# Rust (Cargo / FFI cdylib) Ignore Rules
+target/
+**/*.rs.bk
+*.pdb
+*.rlib
+*.rmeta
+*.dll
+*.so
+*.dylib
+*.exe

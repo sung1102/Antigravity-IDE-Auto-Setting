@@ -67,7 +67,34 @@ if ($LASTEXITCODE -ne 0 -or ($out -join "`n") -notmatch 'ALL_TESTS_PASSED') {
 
 ---
 
-## 4. Python / 後端服務快速門檻範本
+## 4. C / C++ / Rust 與混合架構（`C# + Rust` FFI）門檻範本
+### A. Rust (`cargo clippy` + `cargo test`)
+```powershell
+$ErrorActionPreference = 'Stop'
+cargo clippy --all-targets -- -D warnings
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+cargo test --all-targets
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+```
+
+### B. 跨機可攜的專案自包含防耗能衛生檢查（內建於專案 `verify.ps1`，不依賴外部 `$HOME\.gemini\config`）
+```powershell
+$gemRaw = [System.IO.File]::ReadAllText((Join-Path $RepoRoot 'GEMINI.md'), [System.Text.Encoding]::UTF8)
+if ($gemRaw.Length -gt 1200) {
+    throw "GEMINI.md exceeds 1200 chars ($($gemRaw.Length)); move full index to docs/Project_Index.md."
+}
+if (-not (Test-Path -LiteralPath (Join-Path $RepoRoot '.antigravityignore'))) {
+    throw 'Missing .antigravityignore in project root.'
+}
+$hygieneScript = Join-Path $HOME '.gemini\config\scripts\apply-project-hygiene.ps1'
+if (Test-Path -LiteralPath $hygieneScript) {
+    & powershell.exe -ExecutionPolicy Bypass -File $hygieneScript -ProjectRoot $RepoRoot -AuditOnly
+}
+```
+
+---
+
+## 5. Python / 後端服務快速門檻範本
 ```powershell
 $ErrorActionPreference = 'Stop'
 ruff check .
